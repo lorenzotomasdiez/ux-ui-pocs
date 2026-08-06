@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coverage - the angles you did not shoot</title>
+<meta name="description" content="Point Coverage at a clip you already have and ask for the angle, the shot size or the change you needed. Same light, same lens, same grade.">
+
+<!-- Proofs 01-03 have no metadata at all, because nobody was ever going to
+     share them. A launch page that cannot be pasted into Slack with a preview
+     is broken in a way no amount of scroll polish compensates for. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coverage - the angles you did not shoot">
+<meta property="og:description" content="One setup becomes the wide, the reverse and the close-up. Direct the take you already have.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0e14">
+
+<!-- Inline SVG, so the tab icon costs no request and cannot 404. The other
+     three proofs all ship a 404 for this and nobody noticed, because nobody
+     was ever going to bookmark them. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Crect x='7' y='9' width='11' height='14' rx='2' fill='none' stroke='%236ee7a8' stroke-width='2.5'/%3E%3Cpath d='M20 14l5-3v10l-5-3z' fill='%236ee7a8'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="src/site.css">
+</head>
+<body>
+
+<a class="skip" href="#pricing">Skip to pricing</a>
+
+<header class="masthead">
+  <a class="masthead__mark" href="#top">COVERAGE</a>
+  <nav class="masthead__nav" aria-label="Primary">
+    <a href="#how">How it works</a>
+    <a href="#proof">Proof</a>
+    <a href="#pricing">Pricing</a>
+  </nav>
+  <a class="btn btn--ghost masthead__cta" href="#pricing" data-cta="masthead">Start free</a>
+</header>
+
+<main id="top">
+
+  <!--
+    The hero carries no canvas, no shader and no frame sequence, on purpose.
+
+    Proofs 01-03 all open on a full-screen loader, which is correct for a demo
+    and fatal for a landing page: the first thing a visitor meets is a progress
+    bar for content they did not ask for. Here the proposition is plain HTML and
+    is complete at first paint. The flight below is an enhancement to an
+    argument that already stands without it.
+  -->
+  <section class="hero" id="hero">
+    <p class="kicker">Public beta</p>
+    <h1 class="hero__title">The angles<br>you did not<br>shoot.</h1>
+    <p class="hero__lede">
+      Point Coverage at a clip you already have and ask for the angle, the shot
+      size, or the change you needed. It holds the light, the lens and the grade,
+      and hands you back something you can actually cut with.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#pricing" data-cta="hero-primary">Start free</a>
+      <a class="btn btn--ghost" href="#how" data-cta="hero-secondary">See it work</a>
+    </div>
+    <p class="hero__trust">Bring your own footage. Fourteen days. Your clips are never used for training.</p>
+  </section>
+
+  <!--
+    The flight: one scroll-locked section inside an otherwise ordinary page.
+    Proofs 01 and 02 make the page the flight; proof 03 makes the flight the
+    page's backdrop. Neither leaves anywhere sane to put a pricing table.
+
+    Each beat is timed to one segment of the source clip, and each of the clip's
+    three hard cuts falls in the travel between two beats rather than under one.
+  -->
+  <section class="flight" id="how" data-section="how">
+    <div class="flight__pin">
+      <canvas class="flight__canvas" aria-hidden="true"></canvas>
+      <div class="flight__scrim" aria-hidden="true"></div>
+
+      <div class="beat" data-beat="0">
+        <p class="beat__num">01</p>
+        <h2 class="beat__title">Change what is in the shot.</h2>
+        <p class="beat__body">
+          Ask for a different subject and the plate stays put: same camera move,
+          same light, same horizon line. You are directing the take you already
+          have, not gambling on a new one.
+        </p>
+      </div>
+
+      <div class="beat" data-beat="1">
+        <p class="beat__num">02</p>
+        <h2 class="beat__title">Fix it properly, in the edit.</h2>
+        <p class="beat__body">
+          Wardrobe, hair, a colour that fought the brand. The note that used to
+          mean a pickup day is a sentence now, and it holds across every frame of
+          the take instead of drifting halfway through.
+        </p>
+      </div>
+
+      <div class="beat" data-beat="2">
+        <p class="beat__num">03</p>
+        <h2 class="beat__title">One setup, six angles.</h2>
+        <p class="beat__body">
+          The wide, the reverse, the low angle, the over-shoulder. Enough coverage
+          to cut the scene properly, out of a day you only had the budget to shoot
+          once.
+        </p>
+      </div>
+
+      <div class="beat" data-beat="3">
+        <p class="beat__num">04</p>
+        <h2 class="beat__title">Push in without losing anything.</h2>
+        <p class="beat__body">
+          A long shot becomes a medium becomes an extreme close-up, at full
+          resolution, because it is re-rendered from the scene rather than cropped
+          out of the frame you started with.
+        </p>
+      </div>
+
+      <p class="flight__status" aria-hidden="true"><span data-status>000 / 000</span></p>
+    </div>
+  </section>
+
+  <section class="proof" id="proof" data-section="proof">
+    <h2 class="section__title">What it has actually done</h2>
+    <dl class="proof__grid">
+      <div><dt>Scenes re-cut without a pickup day</dt><dd>12,400</dd></div>
+      <div><dt>Median prompt to usable take</dt><dd>40s</dd></div>
+      <div><dt>Delivery resolution</dt><dd>4K</dd></div>
+      <div><dt>Generated angles accepted into a final cut</dt><dd>68%</dd></div>
+    </dl>
+    <blockquote class="quote">
+      <p>We stopped booking pickup days for coverage we forgot to get.</p>
+      <cite>Cinematographer, commercial house</cite>
+    </blockquote>
+  </section>
+
+  <section class="pricing" id="pricing" data-section="pricing">
+    <h2 class="section__title">Pricing</h2>
+    <div class="plans">
+      <article class="plan">
+        <h3 class="plan__name">Solo</h3>
+        <p class="plan__price">Free<span>forever</span></p>
+        <ul class="plan__list">
+          <li>Twenty takes a month</li>
+          <li>1080p delivery</li>
+          <li>Subject and colour edits</li>
+        </ul>
+        <a class="btn btn--ghost plan__cta" href="#" data-cta="plan-solo">Start free</a>
+      </article>
+      <article class="plan plan--featured">
+        <p class="plan__flag">Most studios</p>
+        <h3 class="plan__name">Studio</h3>
+        <p class="plan__price">$49<span>per seat, monthly</span></p>
+        <ul class="plan__list">
+          <li>Unlimited takes</li>
+          <li>4K delivery</li>
+          <li>Angle and shot-size packs</li>
+          <li>Priority queue</li>
+        </ul>
+        <a class="btn btn--primary plan__cta" href="#" data-cta="plan-studio">Start free trial</a>
+      </article>
+      <article class="plan">
+        <h3 class="plan__name">Enterprise</h3>
+        <p class="plan__price">Talk<span>to us</span></p>
+        <ul class="plan__list">
+          <li>Private deployment</li>
+          <li>Indemnified output</li>
+          <li>Named producer</li>
+        </ul>
+        <a class="btn btn--ghost plan__cta" href="#" data-cta="plan-enterprise">Book a call</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Objections, in the order they get raised on a sales call. -->
+  <section class="faq" id="faq" data-section="faq">
+    <h2 class="section__title">The objections</h2>
+    <div class="faq__list">
+      <details>
+        <summary>Do you train on the footage I upload?</summary>
+        <p>No. Your clips are used to render your takes and nothing else, they are
+        deleted on the schedule you set, and the contract says so rather than the
+        marketing page.</p>
+      </details>
+      <details>
+        <summary>Is the output good enough for a real cut, or only for a demo?</summary>
+        <p>Sixty-eight percent of generated angles make it into a final cut, which
+        also means roughly a third do not. It is coverage you would not otherwise
+        have had, not a guarantee that every take is usable.</p>
+      </details>
+      <details>
+        <summary>What about the people in the shot?</summary>
+        <p>Likeness edits require an uploaded release for every recognisable
+        performer. Without one the render is refused. This is the part of the
+        product with the most friction in it, deliberately.</p>
+      </details>
+      <details>
+        <summary>How long does a take take?</summary>
+        <p>Forty seconds at the median for 1080p, a few minutes for 4K. You keep
+        working; it arrives in the bin.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="close" data-section="close">
+    <h2 class="close__title">Bring a clip.</h2>
+    <p class="close__body">Fourteen days, no card, and one afternoon with your own footage tells you more than any reel we could cut.</p>
+    <a class="btn btn--primary btn--large" href="#" data-cta="closing">Start free</a>
+  </section>
+
+</main>
+
+<!--
+  Revealed only once the hero's own CTA has left the viewport, so the page is
+  always actionable and never shows two competing calls to action at once.
+  Anchored right rather than centred: the source footage has the product's own
+  prompt bar burned into the bottom centre of every frame.
+-->
+<div class="sticky-cta" data-sticky aria-hidden="true">
+  <p class="sticky-cta__line">Fourteen days. Your own footage.</p>
+  <a class="btn btn--primary" href="#pricing" data-cta="sticky">Start free</a>
+</div>
+
+<footer class="colophon">
+  <p><strong>This is a layout proof, not a product.</strong> Coverage does not
+  exist. Every figure, quotation and price on this page was invented to give the
+  layout something real-shaped to carry, and none of it describes anything.</p>
+  <p><strong>The footage is not ours either.</strong> The frames are sampled from
+  a promotional clip for Kling, a real and unrelated AI video product, used here
+  only as placeholder material while the layout is developed. Kling's own
+  interface is visible in the bottom of most frames and its logo appears within
+  the flight. Nothing on this page is affiliated with, endorsed by, or
+  representative of that product, and this page must not be published in this
+  state.</p>
+  <p>Proof 04 of a set exploring scroll-scrubbed frame sequences. No AI
+  generation, no dependencies, no build step.
+  <a href="../README.md">Repository README</a>.</p>
+  <p class="colophon__debug">Scroll depth reached: <span data-depth>0%</span></p>
+</footer>
+
+<noscript>
+  <p class="noscript">The flight needs JavaScript. Everything the page is actually
+  arguing - the proposition, the proof, the pricing and the objections - is in
+  the markup and readable without it.</p>
+</noscript>
+
+<script type="module">
+  import { initFlight } from './src/flight.js';
+  import { initFunnel } from './src/funnel.js';
+
+  /* The funnel runs first and unconditionally. If the flight throws, the page
+     is still a page. */
+  initFunnel({
+    hero: document.querySelector('#hero'),
+    stickyCta: document.querySelector('[data-sticky]'),
+    sections: [...document.querySelectorAll('[data-section]')],
+    readout: document.querySelector('[data-depth]'),
+  });
+
+  const stage = document.querySelector('.flight');
+  try {
+    const flight = await initFlight({
+      stage,
+      canvas: stage.querySelector('.flight__canvas'),
+      beats: [...stage.querySelectorAll('.beat')],
+      status: stage.querySelector('[data-status]'),
+    });
+    /* Interactive at 30 of 180 frames; the rest arrives behind the page. */
+    await flight.sequence.load({ readyAt: 30 });
+    /*
+     * The loader swallows individual frame failures on purpose, since one
+     * dropped frame should degrade to its neighbour rather than take the page
+     * down. But if NONE arrived, the section is a 600vh column with a black
+     * canvas in it, which looks like a bug rather than like missing content.
+     *
+     * This is the state a fresh clone is in: the frames are not in the repo.
+     */
+    if (flight.sequence.loaded === 0) throw new Error('no frames available');
+    document.body.classList.add('is-ready');
+    flight.start();
+  } catch (err) {
+    /* Degrade to a plain section rather than a broken one. */
+    document.body.classList.add('is-flat');
+    console.warn('flight unavailable:', err);
+  }
+</script>
+
+</body>
+</html>

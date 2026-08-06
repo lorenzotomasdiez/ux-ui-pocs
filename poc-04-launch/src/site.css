@@ -1,0 +1,489 @@
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  --bg:        #0b0e14;
+  --bg-raise:  #121722;
+  --line:      rgba(226, 236, 255, 0.11);
+  --text:      #e8eefb;
+  --text-dim:  rgba(232, 238, 251, 0.68);
+  --text-faint:rgba(232, 238, 251, 0.42);
+  --accent:    #6ee7a8;
+  --accent-ink:#06251a;
+
+  /* 01 serif, 02 grotesk, 03 mono, 04 the system UI stack. That last one is a
+     decision, not a default: this proof is pretending to be a real product
+     page, and real product pages use the reader's own interface font. */
+  --ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --measure: 34rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--ui);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.03em; font-weight: 620; margin: 0; }
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: 0.7rem 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.skip:focus { left: 0; }
+
+.kicker {
+  margin: 0 0 1.4rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.section__title {
+  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+  margin: 0 0 2.5rem;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease), background-color 0.18s var(--ease),
+              border-color 0.18s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+
+.btn--primary { background: var(--accent); color: var(--accent-ink); }
+.btn--primary:hover { background: #8af0bd; }
+
+.btn--ghost { border-color: var(--line); color: var(--text); }
+.btn--ghost:hover { border-color: rgba(226, 236, 255, 0.34); }
+
+.btn--large { padding: 0.95rem 2rem; font-size: 1.0625rem; }
+
+/* -------------------------------------------------------------- masthead */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+  padding: 0.85rem var(--gutter);
+  background: rgba(11, 14, 20, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.masthead__mark {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.26em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.masthead__nav { display: flex; gap: 1.4rem; font-size: 0.875rem; }
+.masthead__nav a { color: var(--text-dim); text-decoration: none; }
+.masthead__nav a:hover { color: var(--text); }
+.masthead__cta { margin-left: auto; padding: 0.5rem 1.1rem; font-size: 0.875rem; }
+
+@media (max-width: 680px) { .masthead__nav { display: none; } }
+
+/* ------------------------------------------------------------------ hero */
+
+/*
+ * No canvas here, and that is the single most important decision on the page.
+ * The proposition is plain HTML: it is complete at first paint, it needs no
+ * WebGL, and it costs nothing beyond the stylesheet. The flight is an
+ * enhancement to an argument that already stands.
+ */
+.hero {
+  padding: clamp(4rem, 13vh, 8rem) var(--gutter) clamp(4rem, 10vh, 7rem);
+  max-width: 68rem;
+  margin: 0 auto;
+}
+
+.hero__title {
+  font-size: clamp(2.75rem, 9vw, 5.75rem);
+  letter-spacing: -0.045em;
+}
+
+.hero__lede {
+  max-width: var(--measure);
+  margin: 1.9rem 0 0;
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  color: var(--text-dim);
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.4rem; }
+
+.hero__trust {
+  margin: 1.4rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+/* ---------------------------------------------------------------- flight */
+
+/*
+ * The flight is a section, not the page. Proofs 01 and 02 make the page the
+ * flight and proof 03 makes it the backdrop; neither leaves a sensible place to
+ * put a pricing table.
+ */
+/*
+ * 600vh rather than 480. With a linear frame map, section height is the only
+ * thing setting how fast the footage runs: 480vh put a frame every 19px of
+ * scroll, which is quick enough that a normal wheel notch skips four of them.
+ * At 600vh it is a frame every 25px and each beat is on screen for about 900px
+ * of reading.
+ */
+.flight {
+  position: relative;
+  height: 600vh;
+  border-block: 1px solid var(--line);
+}
+
+.flight__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.flight__canvas { display: block; width: 100%; height: 100%; }
+
+/*
+ * The fourth legibility device in the set, and the only one that is mostly not
+ * in the DOM.
+ *
+ *   01  soft radial shadow pool under the copy
+ *   02  hard-edged opaque paper panel
+ *   03  frosted blurred plate
+ *   04  the shader dims and desaturates everything outside the focus region,
+ *       and the copy is placed in that surround
+ *
+ * Which means the treatment and the legibility device are the same mechanism.
+ * This gradient only insures the very edges, where the focus falloff has not
+ * quite reached full strength.
+ */
+.flight__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(11, 14, 20, 0.72), rgba(11, 14, 20, 0) 46%),
+    linear-gradient(to left,  rgba(11, 14, 20, 0.72), rgba(11, 14, 20, 0) 46%),
+    linear-gradient(to bottom, rgba(11, 14, 20, 0.55), rgba(11, 14, 20, 0) 22%);
+}
+
+.beat {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter);
+  width: min(28rem, calc(100% - var(--gutter) * 2));
+  transform: translateY(-46%);
+  opacity: 0;
+  visibility: hidden;
+  /* Shorter than it was: the copy-free gap around a cut is about 270px of
+     scroll, and at any normal speed a 0.5s fade was still running when the next
+     beat arrived, so two beats were briefly on screen together. */
+  transition: opacity 0.32s var(--ease), transform 0.32s var(--ease), visibility 0.32s;
+  text-shadow: 0 1px 18px rgba(11, 14, 20, 0.9);
+}
+.beat[data-beat='1'],
+.beat[data-beat='3'] { left: auto; right: var(--gutter); }
+
+.beat.is-live { opacity: 1; visibility: visible; transform: translateY(-50%); }
+
+.beat__num {
+  margin: 0 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
+.beat__title { font-size: clamp(1.75rem, 4.4vw, 3rem); margin: 0 0 1.1rem; }
+.beat__body { margin: 0; font-size: clamp(0.9375rem, 1.4vw, 1.0625rem); color: var(--text-dim); }
+
+/* Bottom-left: bottom-right now belongs to the sticky CTA, and bottom-centre
+   belongs to the prompt bar inside the footage. */
+.flight__status {
+  position: absolute;
+  bottom: 1.1rem;
+  left: var(--gutter);
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* If the flight throws, the section collapses to its copy rather than to a
+   480vh column of nothing. */
+.is-flat .flight { height: auto; }
+.is-flat .flight__pin { position: static; height: auto; padding: 4rem var(--gutter); }
+.is-flat .flight__canvas,
+.is-flat .flight__scrim,
+.is-flat .flight__status { display: none; }
+.is-flat .beat {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  width: auto;
+  max-width: var(--measure);
+  margin: 0 0 3rem;
+  text-shadow: none;
+}
+
+/* ----------------------------------------------------------------- proof */
+
+.proof, .pricing, .faq, .close {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: clamp(4.5rem, 12vh, 8rem) var(--gutter);
+}
+
+.proof__grid { margin: 0; display: grid; gap: 0; }
+.proof__grid > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.05rem 0;
+  border-top: 1px solid var(--line);
+}
+.proof__grid > div:last-child { border-bottom: 1px solid var(--line); }
+.proof__grid dt { color: var(--text-dim); font-size: 0.9375rem; }
+.proof__grid dd {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote { margin: 3rem 0 0; padding-left: 1.25rem; border-left: 2px solid var(--accent); }
+.quote p { margin: 0 0 0.6rem; font-size: clamp(1.125rem, 2.2vw, 1.5rem); letter-spacing: -0.02em; }
+.quote cite { font-style: normal; font-size: 0.8125rem; color: var(--text-faint); }
+
+/* --------------------------------------------------------------- pricing */
+
+.plans { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.plan--featured { border-color: rgba(110, 231, 168, 0.42); }
+
+.plan__flag {
+  position: absolute;
+  top: -0.7rem;
+  left: 1.75rem;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.plan__name { font-size: 1.0625rem; margin-bottom: 0.9rem; }
+.plan__price { margin: 0 0 1.4rem; font-size: 2.125rem; font-weight: 620; letter-spacing: -0.035em; }
+.plan__price span { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--text-faint); letter-spacing: 0; }
+
+.plan__list { margin: 0 0 1.75rem; padding: 0; list-style: none; font-size: 0.9375rem; color: var(--text-dim); }
+.plan__list li { padding: 0.42rem 0 0.42rem 1.3rem; position: relative; }
+.plan__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.02em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.plan__cta { margin-top: auto; }
+
+/* ------------------------------------------------------------------- faq */
+
+.faq__list { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary {
+  padding: 1.15rem 2rem 1.15rem 0;
+  cursor: pointer;
+  font-weight: 560;
+  list-style: none;
+  position: relative;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: '+';
+  position: absolute;
+  right: 0.25rem;
+  top: 1rem;
+  color: var(--accent);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.faq details[open] summary::after { content: '\2212'; }
+.faq details p { margin: 0 0 1.3rem; max-width: 44rem; color: var(--text-dim); font-size: 0.9375rem; }
+
+/* ----------------------------------------------------------------- close */
+
+.close { text-align: center; }
+.close__title { font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: 1rem; }
+.close__body { max-width: 32rem; margin: 0 auto 2.2rem; color: var(--text-dim); }
+
+/* ------------------------------------------------------------ sticky cta */
+
+/*
+ * Anchored bottom-right, not bottom-centre, and that is a footage constraint
+ * rather than a taste one.
+ *
+ * The source clip is a product demo with its own prompt bar burned into the
+ * bottom centre of every frame. A centred CTA bar sat exactly on top of the one
+ * piece of interface the video was there to show. Bottom-right clears it in
+ * both orientations.
+ *
+ * This is the cost of choosing footage with UI in it: the page has to lay out
+ * around the video, not the other way round. Worth knowing before commissioning
+ * a clip rather than after.
+ */
+.sticky-cta {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 1.1rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.35rem;
+  border-radius: 999px;
+  background: rgba(18, 23, 34, 0.92);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  transform: translateY(160%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.42s var(--ease), opacity 0.42s var(--ease), visibility 0.42s;
+}
+.sticky-cta.is-shown { transform: translateY(0); opacity: 1; visibility: visible; }
+
+/*
+ * The reassurance line is gone, and that is the second concession this footage
+ * extracted. With it, the pill was wide enough that its left edge reached back
+ * into the prompt bar on the longer prompts. Compact, it starts well clear of
+ * the widest one.
+ *
+ * Losing the line costs a little persuasion. Sitting on top of the product demo
+ * costs more.
+ */
+.sticky-cta__line { display: none; }
+
+@media (max-width: 620px) {
+  .sticky-cta { bottom: 0.75rem; padding: 0.5rem; }
+}
+
+/* -------------------------------------------------------------- colophon */
+
+.colophon {
+  padding: 2.5rem var(--gutter) 5rem;
+  border-top: 1px solid var(--line);
+  background: #080a0f;
+}
+.colophon p { margin: 0 auto 0.8rem; max-width: 46rem; font-size: 0.8125rem; line-height: 1.75; color: var(--text-faint); }
+.colophon strong { color: var(--text-dim); }
+.colophon a { color: var(--text-dim); }
+.colophon__debug { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.noscript { padding: 4rem var(--gutter); color: var(--text-dim); }
+
+/* ------------------------------------------------------------------ a11y */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  /*
+   * The other three proofs unpin their canvas under this preference. Here the
+   * flight already sits inside a normal page, so the section simply becomes
+   * four stacked blocks and the rest of the document is untouched. It is the
+   * cheapest reduced-motion path in the set, and that is a property of the
+   * architecture rather than of any extra work.
+   */
+  .flight { height: auto; }
+  .flight__pin { position: static; height: auto; padding: 3rem var(--gutter) 1rem; }
+  .flight__canvas { height: clamp(16rem, 42vh, 26rem); }
+  .flight__scrim { display: none; }
+  .beat {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+    width: auto;
+    max-width: var(--measure);
+    margin: 2.75rem 0 0;
+    text-shadow: none;
+  }
+  .beat[data-beat='1'],
+  .beat[data-beat='3'] { right: auto; }
+  .flight__status { position: static; text-align: right; margin-top: 1.5rem; }
+  .sticky-cta { transition: none; }
+  .btn { transition: none; }
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

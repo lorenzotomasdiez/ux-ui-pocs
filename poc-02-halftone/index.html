@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QUARTO - Scroll-Scrubbed CMYK Halftone</title>
+<meta name="description" content="The same scroll-scrub engine as POC 1, rendered as four-colour offset printing instead of a 1-bit dither.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23f4f0e4'/><circle cx='6' cy='6' r='3.4' fill='%231b9bd8'/><circle cx='10' cy='7' r='3.4' fill='%23e0328c' opacity='.85'/><circle cx='8' cy='10' r='3.4' fill='%23f5d818' opacity='.85'/></svg>">
+<link rel="stylesheet" href="src/site.css">
+<link rel="modulepreload" href="src/scrub.js">
+</head>
+<body>
+
+<div class="loader" data-loader>
+  <div class="loader__inner">
+    <p class="loader__label">Imposing sheets</p>
+    <div class="loader__track"><i data-loader-bar></i></div>
+    <p class="loader__readout">
+      <span data-loader-pct>000</span><span class="loader__unit">%</span>
+      <span class="loader__meta" data-loader-meta></span>
+    </p>
+  </div>
+</div>
+
+<header class="masthead">
+  <a class="masthead__mark" href="#top">QUARTO</a>
+  <p class="masthead__issue">Proof 02 &middot; CMYK</p>
+  <nav class="masthead__nav">
+    <a href="#method">Method</a>
+    <a href="#specs">Specs</a>
+    <a class="masthead__cta" href="../poc-01-dither/">See proof 01</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="flight" data-stage>
+    <div class="flight__viewport">
+      <canvas class="flight__canvas" data-canvas></canvas>
+
+      <!-- Crop marks. Purely decorative, but they are the cheapest way to say
+           "this is a printed sheet" before a single word is read. -->
+      <div class="marks" aria-hidden="true">
+        <i class="marks__c marks__c--tl"></i><i class="marks__c marks__c--tr"></i>
+        <i class="marks__c marks__c--bl"></i><i class="marks__c marks__c--br"></i>
+      </div>
+
+      <div class="hud" data-hud>
+        <div class="hud__rail"><i data-rail-fill></i></div>
+        <div class="hud__readout">
+          <ul class="hud__inks" aria-hidden="true">
+            <li style="--swatch:#1b9bd8"></li>
+            <li style="--swatch:#e0328c"></li>
+            <li style="--swatch:#f5d818"></li>
+            <li style="--swatch:#16141a"></li>
+          </ul>
+          <p class="hud__counter">
+            <span class="hud__key">sheet</span>
+            <span class="hud__value" data-frame-counter>001 / 180</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="beats">
+        <article class="beat beat--center" data-beat data-from="0" data-to="0.12">
+          <p class="beat__eyebrow">Four-colour process &middot; 15&deg; 75&deg; 0&deg; 45&deg;</p>
+          <h1 class="beat__title">Four screens,<br>one sheet.</h1>
+          <p class="beat__lede">
+            Every frame is separated into cyan, magenta, yellow and black,
+            screened at four different angles, and overprinted. Sixty times a
+            second, on a scroll.
+          </p>
+          <p class="beat__hint" aria-hidden="true">Scroll</p>
+        </article>
+
+        <article class="beat beat--left" data-beat data-from="0.18" data-to="0.34">
+          <p class="beat__eyebrow">01 &mdash; Separation</p>
+          <h2 class="beat__title beat__title--sm">Black is pulled out<br>before the rest.</h2>
+          <p class="beat__body">
+            Grey component replacement: the black channel is extracted first, so
+            neutral areas print with one ink instead of a muddy three-colour
+            overprint. It is what real separation software does, and it is why
+            the shadows here stay clean rather than turning brown.
+          </p>
+        </article>
+
+        <article class="beat beat--right" data-beat data-from="0.42" data-to="0.60">
+          <p class="beat__eyebrow">02 &mdash; Rotation</p>
+          <h2 class="beat__title beat__title--sm">The angles are<br>the whole trick.</h2>
+          <p class="beat__body">
+            Four grids at the same angle interfere and produce a visible moir&eacute;.
+            Offsetting them to 15, 75, 0 and 45 degrees scatters that
+            interference into a rosette, which is what you see on any magazine
+            page under a loupe. Yellow takes 0&deg; because it is the least
+            visible ink and can afford the axis-aligned screen.
+          </p>
+        </article>
+
+        <article class="beat beat--left" data-beat data-from="0.70" data-to="0.94">
+          <p class="beat__eyebrow">03 &mdash; The point</p>
+          <h2 class="beat__title beat__title--sm">Same engine.<br>Different surface.</h2>
+          <p class="beat__body">
+            The scroll mapping, pacing table and progressive loader are lifted
+            unchanged from proof 01, which renders a 1-bit engraving. Swapping a
+            Bayer dither for four rotated screens is one import and a handful of
+            constants. The runtime never knew what it was drawing.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose" id="method">
+    <p class="section-label">Method</p>
+    <h2 class="prose__title">A halftone is an area, not a brightness.</h2>
+    <div class="prose__cols">
+      <p>
+        The most common way this effect is got wrong is to set each dot's radius
+        directly from the channel value. Ink coverage is an area, and area grows
+        with the square of the radius, so a linear mapping makes every midtone
+        roughly twice as dark as it should be. The radius here comes from
+        <code>sqrt(value)</code>, and that single change is the difference
+        between a printed page and a muddy one.
+      </p>
+      <p>
+        The inks are deliberately impure. Mathematically pure cyan, magenta and
+        yellow composite into something that reads as a colour wheel rather than
+        as a printed sheet. Real process inks are slightly dirty, and nudging
+        them off-primary does more for the illusion than any amount of grain or
+        paper texture.
+      </p>
+    </div>
+  </section>
+
+  <section class="specs" id="specs">
+    <p class="section-label">Specs</p>
+    <dl class="specs__grid">
+      <div class="specs__row"><dt>Source footage</dt><dd>ffmpeg <code>mandelbrot</code>, 6s @ 30fps, tritone graded</dd></div>
+      <div class="specs__row"><dt>Sequence</dt><dd>180 frames, colour JPEG</dd></div>
+      <div class="specs__row"><dt>Desktop tier</dt><dd>768 &times; 432 &middot; ~6.3 MB</dd></div>
+      <div class="specs__row"><dt>Mobile tier</dt><dd>384 &times; 216 &middot; ~1.8 MB</dd></div>
+      <div class="specs__row"><dt>Screen ruling</dt><dd>5.2px desktop, 4.2px mobile, 4 texture samples per fragment</dd></div>
+      <div class="specs__row"><dt>Screen angles</dt><dd>C 15&deg; &middot; M 75&deg; &middot; Y 0&deg; &middot; K 45&deg;</dd></div>
+      <div class="specs__row"><dt>Shared with proof 01</dt><dd><code>frames.js</code>, scroll mapping, pacing, tiering</dd></div>
+      <div class="specs__row"><dt>Generation cost</dt><dd>$0.00</dd></div>
+    </dl>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <p>Proof 02 of an ongoing set. Placeholder footage throughout; the pipeline does not care where the video came from.</p>
+  <p><a href="../">Back to the index</a></p>
+</footer>
+
+<noscript>
+  <p class="noscript">This page renders a frame sequence with JavaScript. Without it there is nothing to see.</p>
+</noscript>
+
+<script type="module">
+  import { initFlight } from './src/scrub.js';
+
+  initFlight({
+    stage:  document.querySelector('[data-stage]'),
+    canvas: document.querySelector('[data-canvas]'),
+    hud:    document.querySelector('[data-hud]'),
+    beats:  Array.from(document.querySelectorAll('[data-beat]')),
+    loader: document.querySelector('[data-loader]'),
+  }).catch((err) => {
+    console.error(err);
+    document.querySelector('[data-loader]').classList.add('is-failed');
+  });
+</script>
+
+</body>
+</html>

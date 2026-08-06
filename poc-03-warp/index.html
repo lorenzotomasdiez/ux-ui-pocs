@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SLIPSTREAM - Velocity-Driven Displacement</title>
+<meta name="description" content="Scroll velocity, not just scroll position, drives the image. A fixed backdrop under an ordinary document.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2304070f'/><path d='M1 5h13M3 8h11M1 11h9' stroke='%234dd2ff' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="src/site.css">
+<link rel="modulepreload" href="src/drift.js">
+</head>
+<body>
+
+<div class="loader" data-loader>
+  <div class="loader__inner">
+    <p class="loader__label">Buffering stream</p>
+    <div class="loader__track"><i data-loader-bar></i></div>
+    <p class="loader__readout">
+      <span data-loader-pct>000</span><span class="loader__unit">%</span>
+      <span class="loader__meta" data-loader-meta></span>
+    </p>
+  </div>
+</div>
+
+<!-- The canvas is fixed, not pinned. Everything below is ordinary flow. -->
+<canvas class="backdrop" data-canvas aria-hidden="true"></canvas>
+<div class="backdrop__wash" aria-hidden="true"></div>
+
+<header class="masthead">
+  <a class="masthead__mark" href="#top">SLIPSTREAM</a>
+  <nav class="masthead__nav">
+    <a href="../poc-01-dither/">01</a>
+    <a href="../poc-02-halftone/">02</a>
+    <span class="masthead__here">03</span>
+  </nav>
+</header>
+
+<div class="hud" data-hud>
+  <div class="hud__block">
+    <span class="hud__key">drift</span>
+    <span class="hud__meter"><i data-drift-meter></i></span>
+  </div>
+  <div class="hud__block">
+    <span class="hud__key">frame</span>
+    <span class="hud__value" data-frame-counter>001 / 180</span>
+  </div>
+</div>
+
+<main id="top">
+
+  <section class="opening" data-section>
+    <p class="kicker">Proof 03 &middot; velocity displacement</p>
+    <h1 class="opening__title">Scroll<br>faster.</h1>
+    <p class="opening__lede">
+      The first two proofs read your scroll position. This one also reads how
+      fast you are moving. Drag the page hard and the sheet ripples, smears and
+      splits; let go and it settles clean.
+    </p>
+    <p class="opening__hint" aria-hidden="true">&darr;</p>
+  </section>
+
+  <section class="chapter" data-section>
+    <p class="chapter__num">01</p>
+    <div class="chapter__body">
+      <h2 class="chapter__title">Position is where.<br>Velocity is how.</h2>
+      <p>
+        A frame sequence encodes position and nothing else. Velocity is
+        information the footage does not contain, derived at runtime from the
+        difference between consecutive rendered frames. It costs nothing to
+        compute and it is the only input here that the source clip could never
+        supply.
+      </p>
+      <p>
+        Three effects read off it: a lateral ripple, a directional smear along
+        the scroll axis, and a chromatic split with red leading and blue
+        trailing. All three fall to zero when you stop.
+      </p>
+    </div>
+  </section>
+
+  <section class="chapter chapter--flip" data-section>
+    <p class="chapter__num">02</p>
+    <div class="chapter__body">
+      <h2 class="chapter__title">Derived from the<br>eased position.</h2>
+      <p>
+        The obvious implementation reads <code>wheel</code> deltas. That gives a
+        spiky signal arriving at the input device's rate, which produces a
+        distortion that stutters independently of what is on screen.
+      </p>
+      <p>
+        Velocity here is the difference between the current and previous
+        <em>smoothed</em> positions, sampled once per rendered frame. It is
+        already eased, it is in the same clock as the render, and it decays on
+        its own so the sheet relaxes instead of snapping flat.
+      </p>
+    </div>
+  </section>
+
+  <section class="chapter" data-section>
+    <p class="chapter__num">03</p>
+    <div class="chapter__body">
+      <h2 class="chapter__title">No spacer.<br>No pinning.</h2>
+      <p>
+        Proofs 01 and 02 pin a canvas inside an oversized spacer and position
+        the copy absolutely over it. The document becomes a container for the
+        animation, and every new section means retuning the spacer height and
+        the beat ranges.
+      </p>
+      <p>
+        Here the canvas is <code>position: fixed</code> and this is an ordinary
+        document. The frame index maps to whole-page scroll progress, so adding
+        a section reflows the flight by itself. The cost is control: there is no
+        pacing table, because there are no beats to hold for. Section heights
+        set the rhythm instead.
+      </p>
+    </div>
+  </section>
+
+  <section class="readout" data-section>
+    <p class="kicker">Readout</p>
+    <dl class="readout__grid">
+      <div><dt>Inputs</dt><dd>Scroll position and scroll velocity</dd></div>
+      <div><dt>Sequence</dt><dd>180 frames, 960 &times; 540, ~6.1 MB</dd></div>
+      <div><dt>Mobile tier</dt><dd>480 &times; 270, ~1.8 MB</dd></div>
+      <div><dt>Samples per fragment</dt><dd>15 desktop (5 taps &times; RGB), 9 mobile</dd></div>
+      <div><dt>Wave phase</dt><dd>Advances with distance, not with a clock</dd></div>
+      <div><dt>Layout</dt><dd>Fixed backdrop, normal document flow</dd></div>
+      <div><dt>Pacing table</dt><dd>None, by design</dd></div>
+      <div><dt>Reduced motion</dt><dd>Flight kept, all velocity response removed</dd></div>
+    </dl>
+    <p class="readout__note">
+      Payload note: this proof carries colour at a higher resolution than proof
+      01 carries grayscale, and still weighs less. Smooth gradients compress;
+      fractal noise does not. Resolution is a poor proxy for weight.
+    </p>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <p>Proof 03 of an ongoing set. Placeholder footage throughout.</p>
+  <p><a href="../">Index</a></p>
+</footer>
+
+<noscript>
+  <p class="noscript">This page renders a frame sequence with JavaScript. Without it there is nothing to see.</p>
+</noscript>
+
+<script type="module">
+  import { initDrift } from './src/drift.js';
+
+  initDrift({
+    canvas:   document.querySelector('[data-canvas]'),
+    hud:      document.querySelector('[data-hud]'),
+    sections: Array.from(document.querySelectorAll('[data-section]')),
+    loader:   document.querySelector('[data-loader]'),
+  }).catch((err) => {
+    console.error(err);
+    document.querySelector('[data-loader]').classList.add('is-failed');
+  });
+</script>
+
+</body>
+</html>

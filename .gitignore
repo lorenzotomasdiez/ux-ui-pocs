@@ -1,0 +1,10 @@
+# Source footage. Around 100 MB of mp4, and every proof's frames are
+# reproducible from tools/ without it. The clip proof 04 was built on is
+# third-party promotional material and is not ours to redistribute.
+build/
+
+# Proof 04's frames are sampled from that clip. Code and notes are in the repo;
+# the frames are not. See poc-04-launch/README.md for how to supply your own.
+poc-04-launch/frames/
+
+.DS_Store

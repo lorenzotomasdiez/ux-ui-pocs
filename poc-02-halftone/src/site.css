@@ -1,0 +1,535 @@
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  /* --paper matches the shader's paper exactly, so the canvas dissolves into
+     the page and the whole document reads as one printed sheet. */
+  --paper:      #f4f0e4;
+  --paper-warm: #eae4d4;
+  --ink:        #16141a;
+  --ink-dim:    rgba(22, 20, 26, 0.72);
+  --ink-faint:  rgba(22, 20, 26, 0.42);
+  --rule:       rgba(22, 20, 26, 0.20);
+
+  --process-c: #1b9bd8;
+  --process-m: #e0328c;
+  --process-y: #f5d818;
+
+  /* Swiss grotesk for headings, matching the editorial-print register. */
+  --sans: 'Helvetica Neue', Helvetica, Inter, 'SF Pro Text', system-ui, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --px-per-frame: 18;
+  --frame-count: 180;
+
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  padding: 0.1em 0.36em;
+  border-radius: 2px;
+  background: rgba(22, 20, 26, 0.08);
+}
+
+a { color: inherit; }
+
+/* ---------------------------------------------------------------- loader */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  transition: opacity 0.7s var(--ease), visibility 0.7s;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+
+.loader__inner { width: min(24rem, 72vw); }
+
+.loader__label {
+  margin: 0 0 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.loader__track {
+  height: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.loader__track > i {
+  display: block;
+  height: 100%;
+  /* The bar fills in process colours, which beats a plain rule and costs
+     nothing. */
+  background: linear-gradient(90deg, var(--process-c), var(--process-m) 50%, var(--process-y) 78%, var(--ink));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.18s linear;
+}
+
+.loader__readout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  margin: 0.85rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.loader__unit { color: var(--ink-faint); }
+.loader__meta {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+.loader.is-failed .loader__label::after { content: ' - failed'; color: #b4243c; }
+
+/* -------------------------------------------------------------- masthead */
+
+.masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 2rem);
+  padding: 0.9rem var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease) 0.15s;
+}
+.is-ready .masthead { opacity: 1; }
+
+.masthead__mark {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-decoration: none;
+}
+
+.masthead__issue {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.masthead__nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+.masthead__nav a {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  text-decoration: none;
+  transition: color 0.25s var(--ease);
+}
+.masthead__nav a:hover { color: var(--ink); }
+
+.masthead__cta {
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--ink);
+  color: var(--ink) !important;
+}
+.masthead__cta:hover { background: var(--ink); color: var(--paper) !important; }
+
+@media (max-width: 720px) {
+  .masthead__issue,
+  .masthead__nav a:not(.masthead__cta) { display: none; }
+  .masthead__nav { margin-left: auto; }
+}
+
+/* ---------------------------------------------------------------- flight */
+
+.flight {
+  position: relative;
+  height: calc(var(--frame-count) * var(--px-per-frame) * 1px + 100vh);
+}
+
+.flight__viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.flight__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ----------------------------------------------------------- crop marks  */
+
+.marks { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+
+.marks__c {
+  position: absolute;
+  /* <i> is inline by default, and width/height do not apply to inline boxes.
+     Without this the marks collapse to nothing. */
+  display: block;
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  transition: opacity 1s var(--ease) 0.35s;
+}
+.is-ready .marks__c { opacity: 0.9; }
+
+.marks__c::before,
+.marks__c::after {
+  content: '';
+  position: absolute;
+  background: var(--ink);
+  /* A hairline of ink vanishes into a busy halftone. The paper halo keeps the
+     mark thin, which is the point of a crop mark, while staying legible over
+     any frame. */
+  box-shadow: 0 0 0 1px var(--paper);
+}
+.marks__c::before { width: 1px; height: 100%; }
+.marks__c::after  { height: 1px; width: 100%; }
+
+/* Cleared past the masthead, which is opaque and would otherwise cover them. */
+.marks__c--tl { top: 74px; left: 14px; }
+.marks__c--tr { top: 74px; right: 14px; }
+.marks__c--tr::before { right: 0; }
+.marks__c--tr::after  { right: 0; }
+.marks__c--bl { bottom: 14px; left: 14px; }
+.marks__c--bl::before { bottom: 0; }
+.marks__c--bl::after  { bottom: 0; }
+.marks__c--br { bottom: 14px; right: 14px; }
+.marks__c--br::before { bottom: 0; right: 0; }
+.marks__c--br::after  { bottom: 0; right: 0; }
+
+@media (max-width: 640px) { .marks { display: none; } }
+
+/* ------------------------------------------------------------------- hud */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s var(--ease) 0.3s;
+}
+.is-ready .hud { opacity: 1; }
+
+.hud__rail {
+  position: absolute;
+  left: var(--gutter);
+  top: 24vh;
+  bottom: 24vh;
+  width: 2px;
+  background: rgba(22, 20, 26, 0.14);
+}
+.hud__rail > i {
+  position: absolute;
+  inset: 0;
+  background: var(--process-m);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.hud__readout {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--gutter) * 0.8);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+/* Ink strip: the four process colours, in screen order. */
+.hud__inks {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Named --swatch, not --ink: --ink is the global type colour, and shadowing it
+   per-element would work but reads as a bug waiting to happen. */
+.hud__inks li {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--swatch, var(--ink));
+}
+
+.hud__counter {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+}
+.hud__key { color: var(--ink-faint); text-transform: uppercase; }
+.hud__value { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) { .hud__rail { display: none; } }
+
+/* ----------------------------------------------------------------- beats */
+
+.beats { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+/*
+ * Legibility strategy, and the main departure from proof 01.
+ *
+ * Proof 01 puts light type on a dark image and hides the seam with a soft
+ * radial pool. That works because shadow is formless. Here the type is dark on
+ * a light sheet, and a soft light pool over a printed image reads as a smudge
+ * or a printing fault.
+ *
+ * So the copy sits in a hard-edged paper panel with a hairline rule: the
+ * language of a caption block overprinted on a plate. Intentional rather than
+ * apologetic.
+ */
+.beat {
+  position: absolute;
+  width: min(31rem, calc(100vw - var(--gutter) * 2));
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: rgba(244, 240, 228, 0.94);
+  border: 1px solid var(--ink);
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+.beat.is-active { opacity: 1; transform: none; }
+
+/* A process-magenta keyline on the leading edge, so the panels read as part of
+   the printing apparatus rather than as generic cards. */
+.beat::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -1px;
+  width: 3px;
+  background: var(--process-m);
+}
+.beat--right::after { left: auto; right: -1px; }
+
+.beat--center {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(38rem, calc(100vw - var(--gutter) * 2));
+}
+.beat--left  { left: calc(var(--gutter) + 3rem); top: 50%; margin-top: -7rem; }
+.beat--right { right: var(--gutter); top: 50%; margin-top: -7rem; }
+
+.beat__eyebrow {
+  margin: 0 0 1.05rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.beat__title {
+  margin: 0;
+  font-size: clamp(2.1rem, 5.4vw, 3.9rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.beat__title--sm {
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+}
+
+.beat__lede,
+.beat__body {
+  margin: 1.15rem 0 0;
+  font-size: clamp(0.9375rem, 1.15vw, 1.0625rem);
+  line-height: 1.58;
+  color: var(--ink-dim);
+  max-width: 34rem;
+}
+
+.beat__hint {
+  margin: 1.9rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+  animation: breathe 3.4s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+@media (max-width: 860px) {
+  .beat--left,
+  .beat--right {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    margin-top: -8rem;
+  }
+  .beat--right::after { right: auto; left: -1px; }
+}
+
+/* ----------------------------------------------------------- static page */
+
+.prose,
+.specs {
+  padding: clamp(5rem, 12vh, 8rem) var(--gutter);
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.section-label {
+  margin: 0 0 2.25rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.prose__title {
+  max-width: 22ch;
+  margin: 0 0 3rem;
+  font-size: clamp(1.8rem, 4.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.prose__cols {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  max-width: 66rem;
+}
+.prose__cols p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  color: var(--ink-dim);
+}
+
+.specs__grid { margin: 0; max-width: 56rem; }
+
+.specs__row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule);
+}
+.specs__row:last-child { border-bottom: 1px solid var(--rule); }
+
+.specs__row dt {
+  flex: 0 0 13rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.specs__row dd { margin: 0; font-size: 1rem; }
+
+@media (max-width: 560px) {
+  .specs__row { flex-direction: column; gap: 0.35rem; }
+  .specs__row dt { flex: none; }
+}
+
+.colophon {
+  padding: 2rem var(--gutter) 3rem;
+  border-top: 1px solid var(--ink);
+  background: var(--paper-warm);
+}
+.colophon p {
+  margin: 0 0 0.5rem;
+  max-width: 62ch;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.85;
+  color: var(--ink-faint);
+}
+.colophon a { color: var(--ink); }
+
+.noscript { padding: 6rem var(--gutter); color: var(--ink-dim); }
+
+/* --------------------------------------------------------------- a11y    */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .flight { height: auto; }
+  .flight__viewport { position: relative; height: auto; overflow: visible; }
+  .flight__canvas { position: relative; inset: auto; height: 60vh; }
+
+  .hud,
+  .marks,
+  .beat__hint { display: none; }
+
+  .beats { position: static; padding: clamp(3.5rem, 8vh, 5.5rem) var(--gutter) 1rem; }
+
+  .beat {
+    /* relative, not static: the keyline is an absolutely positioned ::after, and
+       a static beat hands that job to .flight__viewport instead. The right-hand
+       panel's `right: -1px` then resolves against the viewport and pushes the
+       document 1px wider than the window. */
+    position: relative;
+    inset: auto;
+    width: min(46rem, 100%);
+    margin: 0 0 clamp(2.5rem, 6vh, 4rem);
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .beat--center { translate: none; width: min(46rem, 100%); }
+}
+
+:focus-visible { outline: 2px solid var(--process-m); outline-offset: 3px; }

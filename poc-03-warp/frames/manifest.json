@@ -1,0 +1,11 @@
+{
+  "frameCount": 180,
+  "profile": "cool",
+  "pattern": "frames/{tier}/{index}.jpg",
+  "indexPad": 4,
+  "indexBase": 1,
+  "tiers": {
+    "desktop": { "width": 960, "height": 540 },
+    "mobile":  { "width": 480, "height": 270 }
+  }
+}

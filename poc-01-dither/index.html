@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PERIHELION - Scroll-Scrubbed Flight</title>
+<meta name="description" content="A scroll-driven frame sequence with runtime WebGL dithering. Built from placeholder footage, no AI generation.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2309090a'/><g fill='%23a49c8f'><rect x='2' y='2' width='2' height='2'/><rect x='6' y='2' width='2' height='2'/><rect x='4' y='6' width='2' height='2'/><rect x='8' y='6' width='2' height='2'/><rect x='2' y='10' width='2' height='2'/><rect x='10' y='10' width='2' height='2'/></g></svg>">
+<link rel="stylesheet" href="src/site.css">
+<!-- No frame preload: the tier is chosen at runtime, and a static hint would
+     push a desktop-resolution frame onto phones. -->
+<link rel="modulepreload" href="src/scrub.js">
+</head>
+<body>
+
+<div class="loader" data-loader>
+  <div class="loader__inner">
+    <p class="loader__label">Loading sequence</p>
+    <div class="loader__track"><i data-loader-bar></i></div>
+    <p class="loader__readout">
+      <span data-loader-pct>000</span><span class="loader__unit">%</span>
+      <span class="loader__meta" data-loader-meta></span>
+    </p>
+  </div>
+</div>
+
+<header class="masthead">
+  <a class="masthead__mark" href="#top">PERIHELION</a>
+  <nav class="masthead__nav">
+    <a href="#method">Method</a>
+    <a href="#specs">Specs</a>
+    <a class="masthead__cta" href="#specs">Read the build</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="flight" data-stage>
+    <div class="flight__viewport">
+      <canvas class="flight__canvas" data-canvas></canvas>
+
+      <div class="hud" data-hud>
+        <div class="hud__rail"><i data-rail-fill></i></div>
+        <p class="hud__counter">
+          <span class="hud__key">frame</span>
+          <span class="hud__value" data-frame-counter>001 / 180</span>
+        </p>
+      </div>
+
+      <div class="beats">
+        <article class="beat beat--center" data-beat data-from="0" data-to="0.13">
+          <p class="beat__eyebrow">Scroll-scrubbed frame sequence</p>
+          <h1 class="beat__title">Every coastline<br>is infinitely long.</h1>
+          <p class="beat__lede">
+            You are not watching a video. You are moving a playhead with your
+            scroll wheel, one frame at a time.
+          </p>
+          <p class="beat__hint" aria-hidden="true">Scroll</p>
+        </article>
+
+        <article class="beat beat--left" data-beat data-from="0.20" data-to="0.36">
+          <p class="beat__eyebrow">01 &mdash; The mechanism</p>
+          <h2 class="beat__title beat__title--sm">A pinned canvas<br>and some arithmetic.</h2>
+          <p class="beat__body">
+            The canvas is <code>position: sticky</code> inside a tall spacer.
+            Scroll offset divided by spacer height gives a number between zero
+            and one. That number picks a frame. Nothing more exotic is happening.
+          </p>
+        </article>
+
+        <article class="beat beat--right" data-beat data-from="0.45" data-to="0.62">
+          <p class="beat__eyebrow">02 &mdash; The surface</p>
+          <h2 class="beat__title beat__title--sm">Dithered at render time,<br>not baked in.</h2>
+          <p class="beat__body">
+            The frames on disk are ordinary grayscale JPEGs. An 8&times;8 Bayer
+            matrix quantises them to two tones in a fragment shader, so cell size
+            and tint stay live. Move your cursor: the lens refines locally
+            without touching a single asset.
+          </p>
+        </article>
+
+        <article class="beat beat--left" data-beat data-from="0.72" data-to="0.94">
+          <p class="beat__eyebrow">03 &mdash; The pacing</p>
+          <h2 class="beat__title beat__title--sm">Scroll distance is not<br>footage time.</h2>
+          <p class="beat__body">
+            A pacing table remaps the two against each other. Where a beat needs
+            room to be read, the flight drifts instead of stalling. That
+            decoupling is the difference between a scroll effect and a scene.
+          </p>
+        </article>
+      </div>
+
+      <div class="scrim" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="prose" id="method">
+    <p class="section-label">Method</p>
+    <h2 class="prose__title">The expensive part was never the code.</h2>
+    <div class="prose__cols">
+      <p>
+        The technique circulating as an AI showcase is a decade-old Apple product-page
+        trick with a new asset pipeline bolted on. A clip is exploded into individual
+        images, those images are preloaded, and scroll position indexes into them.
+        Browsers cannot seek a <code>&lt;video&gt;</code> element reliably enough to do
+        this any other way, which is why the frames live on disk as JPEGs.
+      </p>
+      <p>
+        What the AI tools actually buy you is footage: a continuous camera move through
+        a scene that does not exist, without a render farm. Swap that for stock, a drone
+        clip, or in this case six seconds synthesised by ffmpeg, and the entire runtime
+        is unchanged. This page cost nothing to produce and behaves identically.
+      </p>
+    </div>
+  </section>
+
+  <section class="specs" id="specs">
+    <p class="section-label">Specs</p>
+    <dl class="specs__grid">
+      <div class="specs__row"><dt>Source footage</dt><dd>ffmpeg <code>mandelbrot</code> filter, 6s @ 30fps</dd></div>
+      <div class="specs__row"><dt>Sequence</dt><dd>180 frames, grayscale JPEG</dd></div>
+      <div class="specs__row"><dt>Desktop tier</dt><dd>960 &times; 540 &middot; ~11 MB</dd></div>
+      <div class="specs__row"><dt>Mobile tier</dt><dd>480 &times; 270 &middot; ~2.2 MB</dd></div>
+      <div class="specs__row"><dt>Loading</dt><dd>Stride passes 12 &rarr; 6 &rarr; 3 &rarr; 1, interactive at 30 frames</dd></div>
+      <div class="specs__row"><dt>Renderer</dt><dd>WebGL 1, 8&times;8 Bayer ordered dither, 2D canvas fallback</dd></div>
+      <div class="specs__row"><dt>Dependencies</dt><dd>None</dd></div>
+      <div class="specs__row"><dt>Generation cost</dt><dd>$0.00</dd></div>
+    </dl>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <p>Placeholder build. Replace <code>build/source.mp4</code> with real footage and re-run <code>tools/extract-frames.sh</code>; nothing downstream changes.</p>
+</footer>
+
+<noscript>
+  <p class="noscript">This page renders a frame sequence with JavaScript. Without it there is nothing to see.</p>
+</noscript>
+
+<script type="module">
+  import { initFlight } from './src/scrub.js';
+
+  initFlight({
+    stage:  document.querySelector('[data-stage]'),
+    canvas: document.querySelector('[data-canvas]'),
+    hud:    document.querySelector('[data-hud]'),
+    beats:  Array.from(document.querySelectorAll('[data-beat]')),
+    loader: document.querySelector('[data-loader]'),
+  }).catch((err) => {
+    console.error(err);
+    document.querySelector('[data-loader]').classList.add('is-failed');
+  });
+</script>
+
+</body>
+</html>

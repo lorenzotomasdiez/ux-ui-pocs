@@ -1,0 +1,379 @@
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  --void:      #04070f;
+  --ice:       #eaf6ff;
+  --ice-dim:   rgba(234, 246, 255, 0.74);
+  --ice-faint: rgba(234, 246, 255, 0.42);
+  --electric:  #4dd2ff;
+  --rule:      rgba(234, 246, 255, 0.16);
+
+  /* Proof 01 is serif, proof 02 is grotesk, this one is mono throughout.
+     A different typeface class does more to separate three proofs than any
+     amount of colour. */
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, 'Roboto Mono', Consolas, monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --ease: cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--void);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--mono);
+  color: var(--ice);
+  background: var(--void);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+code {
+  font-size: 0.9em;
+  padding: 0.08em 0.34em;
+  border-radius: 2px;
+  background: rgba(77, 210, 255, 0.16);
+  color: var(--electric);
+}
+
+em { font-style: normal; color: var(--electric); }
+a { color: inherit; }
+
+/* ------------------------------------------------------------- backdrop  */
+
+/*
+ * Fixed, not pinned. The document scrolls over it, so there is no spacer to
+ * size and no beat ranges to keep in sync with the copy.
+ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* A flat wash between the backdrop and the content. The frosted bands below do
+   most of the legibility work; this keeps the gaps between them from going
+   fully bright. */
+.backdrop__wash {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 92% 74% at 50% 50%, rgba(4, 7, 15, 0), rgba(4, 7, 15, 0.48) 100%),
+    linear-gradient(to bottom, rgba(4, 7, 15, 0.62), rgba(4, 7, 15, 0.12) 24%, rgba(4, 7, 15, 0.12) 76%, rgba(4, 7, 15, 0.62));
+}
+
+/* ---------------------------------------------------------------- loader */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--void);
+  transition: opacity 0.7s var(--ease), visibility 0.7s;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+.loader__inner { width: min(24rem, 74vw); }
+
+.loader__label {
+  margin: 0 0 0.9rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ice-dim);
+}
+
+.loader__track { height: 2px; background: var(--rule); overflow: hidden; }
+.loader__track > i {
+  display: block;
+  height: 100%;
+  background: var(--electric);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.18s linear;
+}
+
+.loader__readout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  margin: 0.85rem 0 0;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.loader__unit { color: var(--ice-faint); }
+.loader__meta { margin-left: auto; font-size: 0.6875rem; color: var(--ice-faint); }
+.loader.is-failed .loader__label::after { content: ' - failed'; color: #ff6b6b; }
+
+/* -------------------------------------------------------------- masthead */
+
+.masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem var(--gutter);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease) 0.2s;
+  text-shadow: 0 1px 12px rgba(4, 7, 15, 0.95);
+}
+.is-ready .masthead { opacity: 1; }
+
+.masthead__mark {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-decoration: none;
+}
+
+.masthead__nav { display: flex; gap: 0.9rem; font-size: 0.6875rem; letter-spacing: 0.16em; }
+.masthead__nav a { color: var(--ice-faint); text-decoration: none; transition: color 0.25s var(--ease); }
+.masthead__nav a:hover { color: var(--ice); }
+.masthead__here { color: var(--electric); }
+
+/* ------------------------------------------------------------------- hud */
+
+.hud {
+  position: fixed;
+  right: var(--gutter);
+  bottom: calc(var(--gutter) * 0.7);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s var(--ease) 0.35s;
+  text-shadow: 0 1px 12px rgba(4, 7, 15, 0.95);
+}
+.is-ready .hud { opacity: 1; }
+
+.hud__block { display: flex; align-items: center; gap: 0.6rem; font-size: 0.6875rem; letter-spacing: 0.14em; }
+.hud__key { color: var(--ice-faint); text-transform: uppercase; }
+.hud__value { font-variant-numeric: tabular-nums; }
+
+/* The drift meter is the point of this proof made visible: it is the only
+   readout in the set that shows an input the frame sequence does not contain. */
+.hud__meter {
+  display: block;
+  width: 92px;
+  height: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.hud__meter > i {
+  display: block;
+  height: 100%;
+  background: var(--electric);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hud__meter > i[data-dir='up'] { background: #ff7ac6; }
+
+@media (max-width: 600px) { .hud { display: none; } }
+
+/* -------------------------------------------------------------- sections */
+
+main { position: relative; z-index: 2; }
+
+/*
+ * Frosted bands. Proof 01 uses a soft shadow pool, proof 02 a hard paper panel;
+ * this uses a blurred plate, which suits a moving backdrop because it stays
+ * legible no matter what the image underneath is doing.
+ *
+ * backdrop-filter over a WebGL canvas is well supported in Chromium and Safari;
+ * the rgba fill alone carries the contrast where it is not.
+ */
+.opening,
+.chapter,
+.readout {
+  position: relative;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  background: rgba(4, 7, 15, 0.66);
+  -webkit-backdrop-filter: blur(18px) saturate(0.85);
+  backdrop-filter: blur(18px) saturate(0.85);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+.is-visible { opacity: 1; transform: none; }
+
+/*
+ * Full-bleed, with the copy held to a measure by the padding rather than by the
+ * band's width. A centred 60rem band left two soft vertical seams down the
+ * viewport that read as a rendering artefact rather than as a design decision.
+ */
+.opening {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  padding-inline: max(var(--gutter), calc(50% - 30rem));
+  border-top: 0;
+}
+
+.kicker {
+  margin: 0 0 1.6rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--electric);
+}
+
+.opening__title {
+  margin: 0;
+  font-size: clamp(3rem, 12vw, 8rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.opening__lede {
+  max-width: 34rem;
+  margin: 2rem 0 0;
+  font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+  line-height: 1.7;
+  color: var(--ice-dim);
+}
+
+.opening__hint {
+  margin: 3rem 0 0;
+  font-size: 1.25rem;
+  color: var(--electric);
+  animation: nudge 2.6s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  50% { transform: translateY(7px); opacity: 1; }
+}
+
+/* Chapters alternate sides, which gives the fixed backdrop room to be seen
+   without the copy ever floating unanchored. */
+.chapter {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  width: min(48rem, 100%);
+  margin: clamp(6rem, 16vh, 12rem) 0 0 var(--gutter);
+}
+.chapter--flip { margin-left: auto; margin-right: var(--gutter); }
+
+.chapter__num {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  color: var(--electric);
+  border-top: 2px solid var(--electric);
+  padding-top: 0.6rem;
+}
+
+.chapter__title {
+  margin: 0 0 1.4rem;
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.chapter__body p {
+  margin: 0 0 1.05rem;
+  font-size: clamp(0.875rem, 1.15vw, 1rem);
+  line-height: 1.72;
+  color: var(--ice-dim);
+}
+.chapter__body p:last-child { margin-bottom: 0; }
+
+@media (max-width: 720px) {
+  .chapter,
+  .chapter--flip {
+    grid-template-columns: 1fr;
+    width: auto;
+    margin-left: var(--gutter);
+    margin-right: var(--gutter);
+  }
+  .chapter__num { border-top: 0; padding-top: 0; }
+}
+
+/* --------------------------------------------------------------- readout */
+
+.readout {
+  width: min(60rem, 100%);
+  margin: clamp(6rem, 16vh, 12rem) auto 0;
+}
+
+.readout__grid { margin: 0; display: grid; gap: 0; }
+.readout__grid > div {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--rule);
+}
+.readout__grid > div:last-child { border-bottom: 1px solid var(--rule); }
+.readout__grid dt {
+  flex: 0 0 14rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-faint);
+}
+.readout__grid dd { margin: 0; font-size: 0.9375rem; }
+
+.readout__note {
+  max-width: 46rem;
+  margin: 2.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--ice-dim);
+}
+
+@media (max-width: 620px) {
+  .readout__grid > div { flex-direction: column; gap: 0.3rem; }
+  .readout__grid dt { flex: none; }
+}
+
+/* ------------------------------------------------------------- colophon  */
+
+.colophon {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(6rem, 16vh, 12rem);
+  padding: 2rem var(--gutter) 3rem;
+  background: var(--void);
+  border-top: 1px solid var(--rule);
+}
+.colophon p { margin: 0 0 0.4rem; font-size: 0.6875rem; line-height: 1.8; color: var(--ice-faint); }
+
+.noscript { position: relative; z-index: 2; padding: 6rem var(--gutter); color: var(--ice-dim); }
+
+/* ------------------------------------------------------------------ a11y */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .opening,
+  .chapter,
+  .readout { opacity: 1; transform: none; transition: none; }
+  .opening__hint { animation: none; }
+}
+
+:focus-visible { outline: 2px solid var(--electric); outline-offset: 3px; }

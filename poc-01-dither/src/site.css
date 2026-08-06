@@ -1,0 +1,517 @@
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  --ink:        #0b0b0c;
+  --ink-soft:   #131315;
+  --paper:      #efe9dd;
+  --paper-dim:  rgba(239, 233, 221, 0.76);
+  --paper-faint:rgba(239, 233, 221, 0.42);
+  --rule:       rgba(239, 233, 221, 0.14);
+
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
+           Georgia, 'Times New Roman', serif;
+  --mono:  ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Scroll distance per frame. 180 frames x 18px ~ 3.2 viewports of travel. */
+  --px-per-frame: 18;
+  --frame-count: 180;
+
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--ink);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--serif);
+  color: var(--paper);
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  letter-spacing: -0.01em;
+  padding: 0.1em 0.36em;
+  border-radius: 2px;
+  background: rgba(239, 233, 221, 0.09);
+}
+
+/* ---------------------------------------------------------------- loader */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  transition: opacity 0.7s var(--ease), visibility 0.7s;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+
+.loader__inner { width: min(24rem, 72vw); text-align: left; }
+
+.loader__label {
+  margin: 0 0 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.loader__track {
+  height: 1px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.loader__track > i {
+  display: block;
+  height: 100%;
+  background: var(--paper);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.18s linear;
+}
+
+.loader__readout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  margin: 0.85rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+.loader__unit { color: var(--paper-faint); }
+.loader__meta {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--paper-faint);
+}
+
+.loader.is-failed .loader__label::after {
+  content: ' - failed';
+  color: #c4674f;
+}
+
+/* -------------------------------------------------------------- masthead */
+
+.masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem var(--gutter);
+  border-bottom: 1px solid transparent;
+  /* The masthead floats over the brightest part of the flight; without this it
+     dissolves into the dither. */
+  text-shadow: 0 1px 8px rgba(9, 9, 10, 0.95), 0 0 22px rgba(9, 9, 10, 0.8);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease) 0.15s;
+}
+.is-ready .masthead { opacity: 1; }
+
+.masthead__mark {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.masthead__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.25rem);
+}
+.masthead__nav a {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  text-decoration: none;
+  transition: color 0.25s var(--ease);
+}
+.masthead__nav a:hover { color: var(--paper); }
+
+.masthead__cta {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--paper) !important;
+}
+.masthead__cta:hover { border-color: var(--paper-dim); }
+
+@media (max-width: 640px) {
+  .masthead__nav a:not(.masthead__cta) { display: none; }
+}
+
+/* ---------------------------------------------------------------- flight */
+
+.flight {
+  position: relative;
+  /* The spacer is what the scroll maps onto; the viewport inside it is pinned. */
+  height: calc(var(--frame-count) * var(--px-per-frame) * 1px + 100vh);
+}
+
+.flight__viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.flight__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Keeps type legible over the brightest frames without washing the image out. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(9,9,10,0.78) 0%, rgba(9,9,10,0.28) 14%, rgba(9,9,10,0) 30%),
+    linear-gradient(to top,    rgba(9,9,10,0.72) 0%, rgba(9,9,10,0) 26%);
+}
+
+/* ------------------------------------------------------------------- hud */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s var(--ease) 0.3s;
+}
+.is-ready .hud { opacity: 1; }
+
+.hud__rail {
+  position: absolute;
+  left: var(--gutter);
+  top: 22vh;
+  bottom: 22vh;
+  width: 1px;
+  background: var(--rule);
+}
+.hud__rail > i {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.hud__counter {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--gutter) * 0.8);
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 8px rgba(9, 9, 10, 0.95), 0 0 22px rgba(9, 9, 10, 0.8);
+}
+.hud__key { color: var(--paper-faint); text-transform: uppercase; }
+.hud__value { color: var(--paper); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .hud__rail { display: none; }
+}
+
+/* ----------------------------------------------------------------- beats */
+
+.beats {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.beat {
+  position: absolute;
+  isolation: isolate;
+  width: min(34rem, calc(100vw - var(--gutter) * 2));
+  opacity: 0;
+  transform: translateY(1.1rem);
+  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+}
+.beat.is-active { opacity: 1; transform: none; }
+
+/* A local pool of shadow under each block, rather than one flat scrim over the
+   whole frame. The image stays fully visible everywhere the type is not.
+   Sized explicitly rather than with closest-side: a tall left-aligned block
+   otherwise runs out of pool before its last line. */
+.beat::before {
+  content: '';
+  position: absolute;
+  inset: -9rem -11rem;
+  z-index: -1;
+  pointer-events: none;
+  /* The ellipse must reach full transparency before the element's edge, or the
+     background box clips it into a visible rectangle. Radial-gradient radius
+     percentages resolve against the full box size, not half of it, so anything
+     above 50% overflows - hence 49%. */
+  background: radial-gradient(
+    ellipse 49% 49% at center,
+    rgba(9, 9, 10, 0.90) 0%,
+    rgba(9, 9, 10, 0.88) 50%,
+    rgba(9, 9, 10, 0.70) 68%,
+    rgba(9, 9, 10, 0.28) 86%,
+    rgba(9, 9, 10, 0) 100%
+  );
+}
+
+/* Belt and braces: the dither is high-frequency, so even inside the pool a
+   little glow under the glyphs keeps the counters and eyebrows crisp. */
+.beat > * { text-shadow: 0 1px 10px rgba(9, 9, 10, 0.9), 0 0 34px rgba(9, 9, 10, 0.65); }
+
+.beat--center {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(42rem, calc(100vw - var(--gutter) * 2));
+  text-align: center;
+}
+.beat--center.is-active { transform: none; }
+
+.beat--left  { left: calc(var(--gutter) + 3.5rem); top: 50%; margin-top: -6rem; }
+.beat--right { right: var(--gutter); top: 50%; margin-top: -6rem; text-align: right; }
+
+.beat__eyebrow {
+  margin: 0 0 1.1rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.beat__title {
+  margin: 0;
+  font-size: clamp(2.4rem, 6.4vw, 4.75rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.beat__title--sm { font-size: clamp(1.85rem, 4.2vw, 3rem); line-height: 1.08; }
+
+.beat__lede {
+  max-width: 30rem;
+  margin: 1.6rem auto 0;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--paper-dim);
+}
+
+.beat__body {
+  margin: 1.25rem 0 0;
+  max-width: 27rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.0625rem);
+  line-height: 1.65;
+  color: var(--paper-dim);
+}
+.beat--right .beat__body { margin-left: auto; }
+
+.beat__hint {
+  margin: 2.75rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--paper);
+  animation: breathe 3.4s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+@media (max-width: 860px) {
+  .beat--left,
+  .beat--right {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    text-align: left;
+    margin-top: -7rem;
+  }
+  .beat--right .beat__body { margin-left: 0; }
+}
+
+/* --------------------------------------------------------- static prose  */
+
+.prose,
+.specs {
+  padding: clamp(5rem, 12vh, 9rem) var(--gutter);
+  border-top: 1px solid var(--rule);
+  background: var(--ink);
+}
+
+.section-label {
+  margin: 0 0 2.5rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+.prose__title {
+  max-width: 20ch;
+  margin: 0 0 3rem;
+  font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.prose__cols {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  max-width: 66rem;
+}
+.prose__cols p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.68;
+  color: var(--paper-dim);
+}
+
+/* ----------------------------------------------------------------- specs */
+
+.specs__grid { margin: 0; max-width: 52rem; }
+
+.specs__row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--rule);
+}
+.specs__row:last-child { border-bottom: 1px solid var(--rule); }
+
+.specs__row dt {
+  flex: 0 0 12rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+.specs__row dd {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--paper);
+}
+
+@media (max-width: 560px) {
+  .specs__row { flex-direction: column; gap: 0.4rem; }
+  .specs__row dt { flex: none; }
+}
+
+/* ------------------------------------------------------------- colophon  */
+
+.colophon {
+  padding: 2.25rem var(--gutter) 3rem;
+  border-top: 1px solid var(--rule);
+}
+.colophon p {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  color: var(--paper-faint);
+}
+
+.noscript {
+  padding: 6rem var(--gutter);
+  font-size: 1rem;
+  color: var(--paper-dim);
+}
+
+/* --------------------------------------------------------------- a11y    */
+
+/*
+ * Reduced motion gets a different page, not a compressed one. The scroll-scrub
+ * is the entire point of the pinned layout, so with it gone the flight becomes a
+ * still banner and the beats become ordinary stacked sections in normal flow.
+ * Squeezing the pinned layout instead just clips the copy against
+ * .flight__viewport's overflow.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .flight { height: auto; }
+  .flight__viewport {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+  .flight__canvas {
+    position: relative;
+    inset: auto;
+    height: 62vh;
+  }
+
+  .scrim,
+  .hud,
+  .beat__hint { display: none; }
+
+  .beats { position: static; padding: clamp(4rem, 9vh, 6rem) var(--gutter) 2rem; }
+
+  .beat {
+    position: static;
+    width: min(46rem, 100%);
+    margin: 0 0 clamp(3rem, 7vh, 5rem);
+    text-align: left;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .beat--center { translate: none; width: min(46rem, 100%); text-align: left; }
+  .beat--right .beat__body,
+  .beat__lede { margin-left: 0; margin-right: 0; }
+
+  /* On solid ink neither the shadow pool nor the glow earns its keep. */
+  .beat::before { display: none; }
+  .beat > * { text-shadow: none; }
+}
+
+:focus-visible {
+  outline: 1px solid var(--paper);
+  outline-offset: 3px;
+}
