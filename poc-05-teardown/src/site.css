@@ -1,0 +1,654 @@
+/*
+ * site.css - An editorial study, not a landing page.
+ *
+ * Typographic identity across the set, which is chosen rather than inherited:
+ *
+ *   01  serif at reading size, cold grey engraving
+ *   02  grotesk, print shop
+ *   03  mono throughout, instrument panel
+ *   04  system UI, because a launch page that looks designed looks expensive
+ *   05  serif at DISPLAY size, with a mono apparatus around it
+ *
+ * The pairing is the point and it is doing semantic work rather than decorative
+ * work. The subject of this page is an advertisement set in a geometric
+ * grotesk, and a study of it written in a geometric grotesk would read as more
+ * of the advertisement. A serif at 12rem cannot be mistaken for marketing, and
+ * mono at 0.7rem cannot be mistaken for prose. Three voices, always
+ * distinguishable: the film speaks in its own frames, the study speaks in
+ * serif, and the instrument speaks in mono.
+ *
+ * The palette is measured off the film with ffmpeg rather than picked. Plate
+ * and ink are exact; the accents were sampled from solid regions of specific
+ * frames and are within a level or two.
+ */
+
+:root {
+  --plate: #f6f6f4;      /* the film's background, measured */
+  --ink: #202020;        /* the film's dark passage, measured */
+  --blue: #0070e3;       /* the film's button, measured */
+  --vermilion: #ff5425;  /* the film's one hot accent, measured. Never used
+                            directly; see --accent immediately below. */
+
+  /*
+   * The accent as USED, which is not the accent as measured.
+   *
+   * #ff5425 on the film's own off-white is 2.96:1, and every place this page
+   * wants the accent - rubrics, the running segment label, the numerals on the
+   * conclusions - is small uppercase mono, which is the worst case for contrast
+   * and the one WCAG is strictest about. Darkening it to #cc3208 keeps the hue,
+   * reads as the same colour beside the frames it came from, and lands at
+   * 4.82:1.
+   *
+   * On the dark ground the film's measured value is already the right one:
+   * #ff5425 against #202020 is 5.08:1. So the accent is the source colour in the
+   * passage where the page is dark and a deepened version of it everywhere else,
+   * which is what a printer would have done with the same ink on two papers.
+   */
+  --accent: #cc3208;
+
+  --rule: rgba(32, 32, 32, 0.16);
+  --muted: rgba(32, 32, 32, 0.52);
+  --faint: rgba(32, 32, 32, 0.30);
+
+  --serif: Georgia, 'Iowan Old Style', 'Times New Roman', Times, serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --measure: 34rem;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--plate);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1rem, 0.94rem + 0.28vw, 1.14rem);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+p { margin: 0 0 1.1em; max-width: var(--measure); }
+a { color: inherit; }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: rgba(32, 32, 32, 0.06);
+  padding: 0.1em 0.34em;
+  border-radius: 2px;
+}
+
+.skip {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--ink); color: var(--plate);
+  padding: 0.6rem 1rem; z-index: 50;
+  font-family: var(--mono); font-size: 0.8rem;
+}
+.skip:focus { left: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- apparatus */
+
+/* The instrument voice. Used for anything the page knows rather than says. */
+.rubric,
+.masthead p,
+.margin__head p,
+.map__tc,
+.map__label,
+.opening__cue,
+.tbl,
+.ghost,
+figcaption,
+.noscript {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.rubric {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 1.4rem;
+}
+
+/* ----------------------------------------------------------------- masthead */
+
+.masthead {
+  display: flex;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1.1rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.masthead p { margin: 0; max-width: none; }
+.masthead__no { color: var(--accent); }
+.masthead__spec { margin-left: auto; color: var(--muted); text-transform: none; letter-spacing: 0.04em; }
+
+@media (max-width: 640px) {
+  .masthead__spec { display: none; }
+}
+
+/* ------------------------------------------------------------------ opening */
+
+.opening {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  padding: clamp(3rem, 11vh, 8rem) var(--gutter) clamp(4rem, 12vh, 9rem);
+}
+
+@media (min-width: 62rem) {
+  .opening {
+    grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 0.85fr);
+    align-items: end;
+  }
+}
+
+.opening__title {
+  margin: 0;
+  font-size: clamp(3.6rem, 12.5vw, 11rem);
+  line-height: 0.84;
+  letter-spacing: -0.038em;
+  font-weight: 400;
+  /* The film's title cards are set flush left and optically overhang their
+     margin. Matching that is the one place this page imitates its subject. */
+  margin-left: -0.055em;
+}
+
+.opening__deck { padding-bottom: 0.5rem; }
+.opening__lede {
+  font-size: 1.22em;
+  line-height: 1.5;
+  text-indent: 0;
+}
+.opening__deck p:not(.opening__lede):not(.opening__cue) { color: var(--muted); }
+
+.opening__cue {
+  margin: 2rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.opening__cue::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ------------------------------------------------------------------- flight */
+
+.flight {
+  --ground: var(--plate);
+  position: relative;
+  height: 900vh;
+  background: var(--ground);
+  border-top: 1px solid var(--rule);
+  transition: color 0.2s linear;
+}
+
+/*
+ * The document's share of the ground is FLAT, and the ramp stays inside the
+ * canvas.
+ *
+ * The film's closing passage is a vertical gradient, and the renderer follows it
+ * exactly: the letterbox bands continue the frame's own top and bottom edges, so
+ * that ramp is reproduced where it belongs. Carrying the same ramp through the
+ * commentary column was the obvious next step and it is wrong, for the reason
+ * this whole set keeps rediscovering. Type has to clear the brightest thing it
+ * sits on, a column that runs from #181818 to #010101 has no single type colour
+ * that works at both ends, and the top of that column is where the reading is.
+ *
+ * So the column takes the flat mean, and the two meet along a hairline rule that
+ * was already the strongest statement in the layout. A colour step across a rule
+ * reads as a boundary the page meant. A gradient the type cannot survive reads
+ * as a bug.
+ */
+.flight__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(15rem, 23vw) minmax(0, 1fr);
+  background: var(--ground);
+}
+
+/*
+ * The margin. Everything the page says happens in here, and the rule on its
+ * right edge is never crossed. That single constraint is what lets this proof
+ * ship with no legibility device at all: there is no type over any image, so
+ * there is nothing to make legible.
+ */
+.margin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 4vh, 3rem) clamp(1rem, 2.2vw, 2.2rem);
+  border-right: 1px solid var(--rule);
+  transition: border-color 0.2s linear;
+}
+
+.margin__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.margin__head p { margin: 0; max-width: none; }
+.margin__tc { font-size: 1.5rem; letter-spacing: 0.01em; line-height: 1; }
+.margin__frame { color: var(--faint); }
+.margin__label { color: var(--accent); }
+
+/* Notes and the quote share one box and cross-fade, so the margin never
+   reflows and the reader's eye has one place to return to. */
+.margin__body {
+  position: relative;
+  flex: 1;
+  margin-top: clamp(1.5rem, 5vh, 3.5rem);
+}
+
+.note,
+.margin__quote {
+  position: absolute;
+  inset: 0 0 auto 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.6rem);
+  transition: opacity 0.34s var(--ease), transform 0.34s var(--ease), visibility 0.34s;
+}
+.note.is-live,
+[data-apparatus].has-quote .margin__quote {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.note p {
+  font-size: 0.98rem;
+  line-height: 1.58;
+  max-width: 24rem;
+  margin: 0 0 0.9em;
+}
+.note p:last-child { margin-bottom: 0; }
+
+/* The one note long enough to need it gets a hanging marker, so a reader who
+   arrives mid-note can see it is the long one. */
+.note--long { border-left: 2px solid var(--accent); padding-left: 1rem; }
+
+.margin__quote p {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  max-width: 22rem;
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+}
+.margin__quote p::before { content: '\201C'; }
+.margin__quote p::after { content: '\201D'; }
+
+.margin__rule { display: none; }
+
+/*
+ * The frame box takes the film's own aspect ratio by default, and only fills
+ * its cell when the cell is close enough in shape that the letterbox stays
+ * small.
+ *
+ * Filling unconditionally was the worst bug in this proof. The renderer paints
+ * the letterbox by continuing the frame's outermost row, which is exactly right
+ * at a hundred pixels and grotesque at three hundred: one row of pixels smeared
+ * over most of the screen. On a 390x844 phone the bands came out three quarters
+ * as tall as the picture.
+ *
+ * At 3/2 and wider the bands are about 14% of the canvas, which reads as the
+ * page continuing rather than as a smear, and filling is worth it because the
+ * background ramp then spans exactly the same height as the canvas and the two
+ * cannot drift apart. Narrower or taller than that and the aspect box wins.
+ */
+.frame {
+  position: relative;
+  aspect-ratio: 1120 / 700;
+  align-self: center;
+}
+.frame__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 62rem) and (min-aspect-ratio: 3 / 2) {
+  .frame { aspect-ratio: auto; align-self: stretch; }
+}
+
+/*
+ * The dark passage. Ground is written by the flight as a custom property and
+ * `is-dark` is set from the ground's own relative luminance rather than from a
+ * scroll position, so the type flips where the contrast actually crosses over.
+ */
+.flight.is-dark {
+  --rule: rgba(246, 246, 244, 0.22);
+  /* Higher alphas than the light-mode pair they mirror. The ground is not
+     always the near-black of the closing passage: mid-dissolve it sits around
+     #6e6f70, and 0.34 white on that is invisible where 0.30 black on the plate
+     is merely quiet. Secondary type has to survive the worst ground it will
+     ever sit on, not the intended one. */
+  --muted: rgba(246, 246, 244, 0.68);
+  --faint: rgba(246, 246, 244, 0.48);
+  /* --accent is not set here. Inside the flight it is written per frame by
+     flight.js, which picks it by measured contrast against the live ground and
+     drops it to the type colour when no version of it is legible. */
+  color: var(--plate);
+}
+
+@media (max-width: 62rem) {
+  .flight { height: 700vh; }
+  /*
+   * The frame takes its own aspect ratio here rather than a share of the
+   * height, and the study takes everything left over.
+   *
+   * The first version gave the frame `1fr` and it was the worst bug in the
+   * proof. A 16:10 frame contained in a 390x600 box leaves a band above and
+   * below three quarters as tall as the picture itself, and the renderer fills
+   * those bands by continuing the frame's edge row - which is correct at a
+   * hundred pixels and grotesque at three hundred, a smear of one row of pixels
+   * over most of the screen.
+   *
+   * Giving the frame its exact aspect removes the bands entirely, and the
+   * portrait layout wants it anyway: a phone should spend its height on the
+   * argument, not on the letterbox.
+   */
+  .flight__pin {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .margin {
+    order: 2;
+    border-right: none;
+    border-top: 1px solid var(--rule);
+    padding: 1rem var(--gutter) 1.4rem;
+  }
+  .margin__head { flex-direction: row; align-items: baseline; gap: 0.9rem; }
+  .margin__tc { font-size: 1rem; }
+  .margin__label { margin-left: auto; }
+  .margin__body { margin-top: 0.9rem; }
+  .note p, .margin__quote p { font-size: 0.88rem; max-width: none; }
+  /* The long note does not fit a phone margin, so it is cut to its first
+     paragraph rather than allowed to overflow. It reads whole in the flat
+     fallback and in the repository. */
+  .note--long p:not(:first-child) { display: none; }
+}
+
+/* ----------------------------------------------------------------- register */
+
+.register {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  padding: clamp(4rem, 12vh, 8rem) var(--gutter);
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 62rem) {
+  .register { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; }
+}
+
+.section__title {
+  margin: 0 0 1.2rem;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  font-weight: 400;
+}
+
+.register__note { color: var(--faint); font-size: 0.92rem; font-style: italic; }
+
+.register__fig { margin: 0; position: relative; }
+.register__fig canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1120 / 700;
+  /* Hairline only, and only here. In the flight the frame deliberately has no
+     edge; in a figure it is a figure and wants one. */
+  border: 1px solid var(--rule);
+}
+
+/*
+ * The only element on the page set in neither of its two voices.
+ *
+ * Serif would announce itself as commentary and mono as instrumentation, and
+ * both would make the toggle read as a font bug rather than as a swap. It is
+ * set in the platform's UI sans at the weight the drawn button uses, which
+ * sits close enough that the exchange is nearly invisible, which is the point:
+ * these two look the same and only one of them does anything.
+ *
+ * Close, deliberately not identical. Matching the film's actual typeface would
+ * be impersonating a brand rather than demonstrating a control.
+ */
+.registered {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  box-shadow: 0 0 0 0 rgba(0, 112, 227, 0.4);
+  transition: box-shadow 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+.registered:hover { box-shadow: 0 0 0 0.5rem rgba(0, 112, 227, 0.16); }
+.is-unregistered .registered { opacity: 0; pointer-events: none; }
+
+figcaption {
+  margin-top: 0.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.ghost {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: none;
+  color: inherit;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.ghost:hover { border-color: var(--ink); background: rgba(32, 32, 32, 0.04); }
+
+/* ---------------------------------------------------------------------- map */
+
+.map, .apparatus, .close {
+  padding: clamp(4rem, 12vh, 8rem) var(--gutter);
+  border-top: 1px solid var(--rule);
+}
+.map__lede { max-width: 42rem; color: var(--muted); }
+
+.map__strip {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.map__cell { background: var(--plate); padding: 0.9rem; }
+.map__cell canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1120 / 700;
+  margin-bottom: 0.8rem;
+}
+.map__cell p { margin: 0 0 0.3rem; max-width: none; }
+.map__tc { font-size: 0.68rem; color: var(--faint); letter-spacing: 0.05em; }
+/* Reserved for two lines, because one of the seven labels wraps and a row of
+   captions whose baselines disagree by one line reads as a broken grid. */
+.map__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 2.6em;
+}
+.map__line {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- apparatus */
+
+.apparatus__block { max-width: 46rem; margin-top: 3rem; }
+.apparatus__block h3 {
+  font-size: 1.4rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.9rem;
+}
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin: 1.4rem 0 1.6rem;
+}
+.tbl caption {
+  text-align: left;
+  color: var(--faint);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-bottom: 0.7rem;
+}
+.tbl th, .tbl td {
+  text-align: right;
+  padding: 0.5rem 0.9rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl thead th {
+  font-weight: 400;
+  color: var(--faint);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tbl__win td { color: var(--accent); }
+
+/* -------------------------------------------------------------------- close */
+
+.close__list {
+  list-style: none;
+  counter-reset: c;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2.4rem;
+}
+@media (min-width: 62rem) {
+  .close__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
+}
+.close__list li { counter-increment: c; }
+.close__list h3 {
+  font-size: 1.28rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.6rem;
+}
+.close__list h3::before {
+  content: counter(c, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.close__list p { color: var(--muted); margin: 0; }
+
+/* ----------------------------------------------------------------- colophon */
+
+.colophon {
+  padding: clamp(3rem, 8vh, 5rem) var(--gutter) 5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.colophon p { max-width: 44rem; }
+.colophon strong { color: var(--ink); font-weight: 400; }
+
+.noscript {
+  padding: 1.5rem var(--gutter);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--rule);
+}
+
+/*
+ * ---------------------------------------------------------------------- flat
+ *
+ * No frames, no WebGL, or nothing loaded at all. The frames are not in the
+ * repository, so this is what a fresh clone renders and it has to be a page
+ * rather than a hole. The scrubber collapses, every note stacks in reading
+ * order, and the study is complete.
+ */
+.is-flat .flight { height: auto; border-bottom: 1px solid var(--rule); }
+.is-flat .flight__pin {
+  position: static;
+  height: auto;
+  grid-template-columns: 1fr;
+}
+.is-flat .frame { display: none; }
+.is-flat .margin { border-right: none; padding: clamp(3rem, 9vh, 6rem) var(--gutter); }
+.is-flat .margin__head { display: none; }
+.is-flat .margin__body { position: static; margin: 0; display: grid; gap: 2.2rem; max-width: 40rem; }
+.is-flat .note,
+.is-flat .margin__quote {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.is-flat .margin__quote { display: none; }
+.is-flat .note--long p { display: block; }
+.is-flat .register__fig,
+.is-flat .map__strip { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .note, .margin__quote, .registered, .ghost { transition: none; }
+}

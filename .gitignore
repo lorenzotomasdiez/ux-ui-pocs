@@ -3,8 +3,10 @@
 # third-party promotional material and is not ours to redistribute.
 build/
 
-# Proof 04's frames are sampled from that clip. Code and notes are in the repo;
-# the frames are not. See poc-04-launch/README.md for how to supply your own.
+# Proofs 04 and 05 are built on third-party clips: a Kling promo and a Notion
+# advertisement. Their code and notes are in the repo; their frames are not.
+# See each proof's README for how to supply your own footage.
 poc-04-launch/frames/
+poc-05-teardown/frames/
 
 .DS_Store

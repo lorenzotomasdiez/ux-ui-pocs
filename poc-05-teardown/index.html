@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forty-five seconds - a study of one advertisement</title>
+<meta name="description" content="Study 05 in a set on scroll-scrubbed frame sequences. A finished commercial, scrubbed frame by frame, with the commentary kept strictly outside the picture.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Forty-five seconds">
+<meta property="og:description" content="What the scroll-scrubbing technique looks like when the footage was already finished by somebody else.">
+<meta name="theme-color" content="#f6f6f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f6f6f4'/%3E%3Crect x='5' y='7' width='22' height='14' fill='none' stroke='%23202020' stroke-width='2'/%3E%3Cpath d='M5 25h22' stroke='%23ff5425' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/site.css">
+</head>
+<body>
+
+<a class="skip" href="#study">Skip to the study</a>
+
+<header class="masthead">
+  <p class="masthead__set">Scroll-scrubbed frame sequences</p>
+  <p class="masthead__no">Study 05</p>
+  <p class="masthead__spec">45.716s &middot; 220 frames &middot; 6.0&nbsp;MB</p>
+</header>
+
+<main>
+
+  <!--
+    The opening is plain HTML and holds no canvas, for the reason proof 04
+    established: a study that opens on a progress bar has asked its reader to
+    wait before it has given them anything to wait for.
+  -->
+  <section class="opening" id="study">
+    <h1 class="opening__title">Forty-five<br>seconds.</h1>
+    <div class="opening__deck">
+      <p class="opening__lede">
+        The four studies before this one were handed raw footage and told to make
+        something of it. This one was handed a finished advertisement: written,
+        art directed, typeset, cut, colour picked, and ending on a call to action
+        of its own.
+      </p>
+      <p>
+        Which turns out to be a completely different problem. Raw footage has
+        nothing to say and waits for a page to say something over it. A finished
+        commercial has already said everything it came to say, in its own
+        typeface, and every technique the earlier studies rely on becomes an
+        interruption.
+      </p>
+      <p>
+        So this page does not narrate. It reads. The frame is drawn whole and
+        nothing is ever composited on top of it. The commentary lives in the
+        margin the frame does not occupy, and it goes quiet whenever the film is
+        talking.
+      </p>
+      <p class="opening__cue" aria-hidden="true">Scroll to scrub</p>
+    </div>
+  </section>
+
+  <!--
+    The flight. Two columns: the study on the left, the film on the right, and
+    a hard rule between them that is the whole thesis of the layout. Nothing
+    crosses it in either direction.
+  -->
+  <section class="flight" id="flight">
+    <div class="flight__pin">
+
+      <div class="margin" data-apparatus>
+        <div class="margin__head">
+          <p class="margin__tc"><span data-time>00:00.0</span></p>
+          <p class="margin__frame"><span data-frame>001 / 220</span></p>
+          <p class="margin__label"><span data-label>The mark</span></p>
+        </div>
+
+        <div class="margin__body">
+          <!-- The film's own copy, quoted, while the film is delivering it. -->
+          <blockquote class="margin__quote"><p data-quote></p></blockquote>
+
+          <!--
+            The study's notes. Ranges are authored here, beside the prose they
+            gate, because where a note belongs is an editorial decision and it
+            should be made where the note is written rather than in a table in
+            a module the writer never opens.
+
+            Every range sits in a join or in a silence. The film is never spoken
+            over.
+          -->
+          <div class="note" data-note data-from="0.000" data-to="0.050">
+            <p>Three seconds of a mark, alone, before a word is said. The most
+            expensive real estate in the film, and it is spent establishing who
+            is speaking rather than what they want.</p>
+          </div>
+
+          <div class="note" data-note data-from="0.188" data-to="0.226">
+            <p>Eight words and a drawing, and the claim is finished before the
+            product has been shown once. That is the order a commercial uses. It
+            is the reverse of the order a landing page uses, where the screenshot
+            arrives first and the claim is a caption under it.</p>
+          </div>
+
+          <div class="note" data-note data-from="0.404" data-to="0.452">
+            <p>The turn, at twenty seconds. Everything before it is a workspace
+            and everything after it is an AI product. One dissolve, no
+            announcement, and it is the only place in the film that changes its
+            mind about what it is selling.</p>
+          </div>
+
+          <div class="note note--long" data-note data-from="0.606" data-to="0.766">
+            <p>Eleven seconds with nothing written over the picture. The film puts
+            its whole weight on the recording: a cursor moving, a panel opening, a
+            response landing in a document, a toast that says the answer was
+            copied to the clipboard.</p>
+            <p>This is the passage a scroll-scrubbed page cannot improve, and it
+            is worth being precise about why. Scrubbing hands the pacing to the
+            reader, and the reader does not yet know what they are looking for.
+            The demonstration only reads as a demonstration at the speed it was
+            cut to. Slow it down and it becomes a sequence of screenshots of an
+            application, which is a different and much weaker thing.</p>
+            <p>Four studies of this technique, and this is the first frame of
+            footage it actively damages.</p>
+          </div>
+
+          <div class="note" data-note data-from="0.774" data-to="0.798">
+            <p>The film drops to near-black for one sentence. Watch the page and
+            not the frame: it is the page that changed colour, and the picture has
+            no edge anywhere to give away where one ends and the other starts.</p>
+          </div>
+
+          <div class="note" data-note data-from="0.886" data-to="0.928">
+            <p>And back out, onto the same off-white it opened on, for a button.
+            Forty-five seconds of film to earn one click.</p>
+          </div>
+        </div>
+
+        <p class="margin__rule" aria-hidden="true"></p>
+      </div>
+
+      <div class="frame">
+        <canvas class="frame__canvas" aria-hidden="true"></canvas>
+      </div>
+
+    </div>
+  </section>
+
+  <!--
+    The one thing a picture of a button cannot do.
+  -->
+  <section class="register" id="register">
+    <div class="register__text">
+      <p class="rubric">The last frame</p>
+      <h2 class="section__title">A picture of a button.</h2>
+      <p>
+        The film ends on a rendered button and a rendered cursor moving onto it.
+        Everything in that frame is real except the only part that matters: it
+        cannot be clicked, it cannot be focused, it has no accessible name, it
+        does not appear in the tab order, and nothing downstream will ever know
+        it was pressed.
+      </p>
+      <p>
+        So the page puts a real one on top of it, registered to the drawn one's
+        position inside the frame rather than to the canvas box, which means it
+        stays in place through every resize and every letterbox change. Tab to it
+        and it takes focus. That single element is the entire difference between
+        an advertisement and a landing page.
+      </p>
+      <p class="register__note">
+        The link goes nowhere on purpose. See the colophon.
+      </p>
+      <button class="ghost" type="button" data-toggle aria-pressed="false">
+        Hide the real one
+      </button>
+    </div>
+
+    <figure class="register__fig">
+      <canvas data-still="0.92" aria-label="The advertisement's closing frame: a rendered cursor arriving on a blue button reading Get Notion free"></canvas>
+      <a class="registered" data-registered href="#colophon">Get&nbsp;Notion&nbsp;free</a>
+      <figcaption>Frame 203 of 220. The real control sits on the drawn one, and the drawn cursor is still arriving.</figcaption>
+    </figure>
+  </section>
+
+  <!--
+    Seven stills, drawn from the sequence the flight already loaded. No extra
+    network, no extra decode. This is the point of promoting the frames from a
+    property of the flight to an asset of the document.
+  -->
+  <section class="map" id="map">
+    <p class="rubric">The film, in seven parts</p>
+    <h2 class="section__title">Boundaries, measured.</h2>
+    <p class="map__lede">
+      Every boundary here came from <code>ffmpeg</code> scene detection at a
+      threshold of 0.03. At 0.10 the detector reports nothing at all across the
+      whole clip, which is not a failure. There are no hard cuts in this film.
+      Every join is a dissolve or a push, several frames wide.
+    </p>
+    <ol class="map__strip" data-map></ol>
+  </section>
+
+  <section class="apparatus" id="apparatus">
+    <p class="rubric">Measurements</p>
+    <h2 class="section__title">What the material forced.</h2>
+
+    <div class="apparatus__block">
+      <h3>The codec assumption broke</h3>
+      <p>
+        Studies 01 to 04 all ship JPEG, on the reasonable grounds that the two
+        formats land within a few percent of each other on photographic
+        material. This film is not photographic. Two of its seven segments are a
+        screen recording of an application window full of 11px body copy, and
+        JPEG's failure mode on hard-edged text is ringing along the glyph edges,
+        which is exactly where a reader is looking.
+      </p>
+      <table class="tbl">
+        <caption>One 1120&times;700 frame of the recording, against a lossless reference.</caption>
+        <thead><tr><th>Encoding</th><th>Bytes</th><th>SSIM</th></tr></thead>
+        <tbody>
+          <tr><td>JPEG q8</td><td>62,169</td><td>0.9929</td></tr>
+          <tr><td>JPEG q11</td><td>53,523</td><td>0.9905</td></tr>
+          <tr><td>JPEG q13</td><td>49,144</td><td>0.9888</td></tr>
+          <tr class="tbl__win"><td>WebP q70</td><td>39,332</td><td>0.9954</td></tr>
+          <tr><td>WebP q78</td><td>44,160</td><td>0.9963</td></tr>
+          <tr><td>WebP q85</td><td>52,274</td><td>0.9973</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Better quality for 37% fewer bytes than the most expensive JPEG tested,
+        and the SSIM figure understates it, because the metric spreads the error
+        over a frame that is four fifths flat plate while the damage is
+        concentrated in the text. This is the first study in the set to ship
+        WebP, and it is material that forced it rather than housekeeping.
+      </p>
+    </div>
+
+    <div class="apparatus__block">
+      <h3>Payload across the set</h3>
+      <table class="tbl">
+        <thead><tr><th>Study</th><th>Tier</th><th>Frames</th><th>Codec</th><th>Desktop</th></tr></thead>
+        <tbody>
+          <tr><td>01 dither</td><td>960&times;540</td><td>180</td><td>JPEG</td><td>11 MB</td></tr>
+          <tr><td>02 halftone</td><td>768&times;432</td><td>180</td><td>JPEG</td><td>7.3 MB</td></tr>
+          <tr><td>03 warp</td><td>960&times;540</td><td>180</td><td>JPEG</td><td>6.1 MB</td></tr>
+          <tr><td>04 launch</td><td>1280&times;720</td><td>180</td><td>JPEG</td><td>5.7 MB</td></tr>
+          <tr><td>05 teardown</td><td>1120&times;700</td><td>220</td><td>WebP</td><td>6.0 MB</td></tr>
+        </tbody>
+      </table>
+      <p>
+        The rule the set keeps rediscovering holds again. Entropy predicts
+        payload; resolution and colour depth do not. This study carries 22% more
+        frames than any other and still lands mid-table, because most of what it
+        carries is one flat off-white.
+      </p>
+    </div>
+
+    <div class="apparatus__block">
+      <h3>The grade profile is empty</h3>
+      <p>
+        <code>tools/extract-frames.sh</code> gained a fifth profile for this,
+        called <code>flat</code>, and it applies nothing. Not contrast, not
+        saturation, not the gentle unsharp that every other profile uses to buy
+        back what the downscale costs.
+      </p>
+      <p>
+        The four profiles before it all assume the input is footage, which is to
+        say material a colourist is expected to interpret. Study 04 already
+        pulled back to doing only what would be done to a hero shot. This input
+        is not footage. It is somebody's finished work, built on a measured
+        off-white and a measured blue. Contrast moves the off-white. Saturation
+        moves the blue. Unsharp puts halos on burned-in type. There is nothing
+        for a grade to improve here and everything for it to falsify.
+      </p>
+    </div>
+  </section>
+
+  <section class="close">
+    <p class="rubric">Conclusions</p>
+    <h2 class="section__title">Five studies in.</h2>
+    <ol class="close__list">
+      <li>
+        <h3>Authored footage inverts the layout.</h3>
+        <p>Every earlier study composites type onto the image and needs a device
+        to survive it: a shadow pool, a paper panel, a frosted plate, a dimmed
+        surround. This one has no device, because it has no overlap. Contain
+        instead of cover, and the margin the letterbox leaves becomes the place
+        the page lives.</p>
+      </li>
+      <li>
+        <h3>A shared ground removes the frame.</h3>
+        <p>The film sits on one flat off-white. Match the page to it, substitute
+        it in the shader, and the picture has no boundary at all: no letterbox,
+        no card, no edge. Then move the ground, once, to follow the film into its
+        own dark passage, and the two read as one surface rather than as a video
+        playing inside a document.</p>
+      </li>
+      <li>
+        <h3>The technique has a passage it damages.</h3>
+        <p>Eleven seconds of silent demonstration, and scrubbing them hands the
+        pacing to somebody who does not yet know what they are watching. Four
+        studies of arguing for this technique and this is the first honest count
+        against it.</p>
+      </li>
+      <li>
+        <h3>Screen recordings are not photographs.</h3>
+        <p>Different codec, different quality target, different grade, and the
+        difference is measured rather than asserted. The set's defaults were
+        tuned on footage; they are the wrong defaults for a recording of a
+        rendered interface.</p>
+      </li>
+      <li>
+        <h3>The frames should belong to the document.</h3>
+        <p>Six megabytes of decoded imagery is loaded for the scrubber and then
+        sits idle for the rest of the page in every earlier study. Here the same
+        sequence draws the seven-up map above and the registered figure, at the
+        cost of one <code>drawImage</code> each.</p>
+      </li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="colophon" id="colophon">
+  <p><strong>The film is not ours and this page is not a Notion page.</strong>
+  Every frame here is sampled from a real Notion advertisement. Notion is a real
+  and unrelated company, the mark in the opening seconds is theirs, the interface
+  in the recording is theirs, the typeface and the blue and the off-white are
+  theirs, and the closing button is a genuine call to action for a genuine
+  product. None of it is affiliated with, endorsed by, or representative of that
+  company.</p>
+  <p>The material is used here as the subject of a technical study, unaltered:
+  no grade, no crop, no retouching, and the film's own copy is quoted rather than
+  replaced. That is the whole reason the <code>flat</code> profile applies
+  nothing. The frames are not in the repository. The
+  <a href="#register">registered button</a> above is a demonstration of an
+  accessible control and deliberately links nowhere.</p>
+  <p>Study 05 of a set exploring scroll-scrubbed frame sequences. No AI
+  generation, no dependencies, no build step, no framework.
+  <a href="../README.md">Repository README</a>.</p>
+</footer>
+
+<noscript>
+  <p class="noscript">The scrubber needs JavaScript and a WebGL or 2D canvas.
+  Everything the study argues is in the markup and reads without it.</p>
+</noscript>
+
+<script type="module">
+  import { initFlight, SEGMENTS, timecode } from './src/flight.js';
+  import { mountStills } from './src/stills.js';
+
+  /* The seven-up map is generated from the same measured table the flight uses,
+     rather than transcribed into the markup beside it. Two copies of a set of
+     boundaries is two copies that can disagree. */
+  const strip = document.querySelector('[data-map]');
+  for (const [i, s] of SEGMENTS.entries()) {
+    const li = document.createElement('li');
+    li.className = 'map__cell';
+    li.innerHTML = `
+      <canvas data-still="${s.still}" aria-hidden="true"></canvas>
+      <p class="map__tc">${timecode(s.from)} &ndash; ${timecode(s.to)}</p>
+      <p class="map__label">${String(i + 1).padStart(2, '0')} &nbsp;${s.label}</p>
+      <p class="map__line">${s.line ? `&ldquo;${s.line}&rdquo;` : 'No copy.'}</p>`;
+    strip.append(li);
+  }
+
+  const toggle = document.querySelector('[data-toggle]');
+  toggle.addEventListener('click', () => {
+    const hidden = document.body.classList.toggle('is-unregistered');
+    toggle.setAttribute('aria-pressed', String(hidden));
+    toggle.textContent = hidden ? 'Show the real one' : 'Hide the real one';
+  });
+
+  const stage = document.querySelector('.flight');
+  try {
+    const flight = await initFlight({
+      stage,
+      canvas: stage.querySelector('.frame__canvas'),
+      notes: [...stage.querySelectorAll('[data-note]')],
+      apparatus: {
+        root: stage.querySelector('[data-apparatus]'),
+        time: stage.querySelector('[data-time]'),
+        frame: stage.querySelector('[data-frame]'),
+        label: stage.querySelector('[data-label]'),
+        quote: stage.querySelector('[data-quote]'),
+      },
+    });
+
+    /* Interactive at 30 of 220, the rest arrives behind the page. */
+    const stills = mountStills({ sequence: flight.sequence, root: document });
+    await flight.sequence.load({ readyAt: 30, onProgress: (n) => { if (n % 12 === 0) stills.redraw(); } });
+
+    /* Proof 04's lesson: the loader swallows individual frame failures so one
+       dropped frame degrades to its neighbour, which means zero loaded frames
+       reads as a black canvas rather than as missing content. The frames are
+       not in the repository, so this is the state a fresh clone is in. */
+    if (flight.sequence.loaded === 0) throw new Error('no frames available');
+
+    document.body.classList.add('is-ready');
+    flight.start();
+    flight.sequence.done.then(() => stills.redraw());
+  } catch (err) {
+    document.body.classList.add('is-flat');
+    console.warn('scrubber unavailable:', err);
+  }
+</script>
+
+</body>
+</html>

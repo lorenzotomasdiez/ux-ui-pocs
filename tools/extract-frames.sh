@@ -15,12 +15,26 @@
 #   -i  input video                       (required)
 #   -o  output directory for frames/      (required)
 #   -n  target frame count                (default 180)
-#   -p  grade profile: gray | color | cool | product   (default gray)
+#   -p  grade profile: gray | color | cool | product | flat   (default gray)
 #   -W  desktop tier width                (default 960)
 #   -H  desktop tier height               (default 540)
-#   -q  desktop JPEG quality, 2-31, lower is better (default 14)
+#   -c  codec: jpg | webp                 (default jpg)
+#   -q  desktop quality. For jpg, 2-31 and lower is better. For webp, 0-100
+#       and HIGHER is better. Defaults: 14 for jpg, 74 for webp.
 #
-# The mobile tier is always half the desktop dimensions, at q+2.
+# The mobile tier is always half the desktop dimensions, one notch cheaper.
+#
+# On codec choice: jpg is the right default for photographic and generated
+# footage, where the two formats land within a few percent of each other. It is
+# the wrong choice for screen recordings. Measured on one frame of proof 05's
+# source, a 1120x700 recording of an application window full of 11px body copy:
+#
+#   jpeg q8    62,169 bytes   SSIM 0.9929
+#   webp q70   39,332 bytes   SSIM 0.9954
+#
+# Better quality for 37% fewer bytes, and the SSIM understates it because the
+# artefact JPEG produces here is ringing along glyph edges, which is exactly
+# where a reader looks. DCT blocks have nothing to say about hard-edged text.
 #
 set -euo pipefail
 
@@ -30,9 +44,10 @@ TARGET=180
 PROFILE=gray
 DW=960
 DH=540
-DQ=14
+CODEC=jpg
+DQ=""
 
-while getopts "i:o:n:p:W:H:q:" opt; do
+while getopts "i:o:n:p:W:H:q:c:" opt; do
   case "$opt" in
     i) IN="$OPTARG" ;;
     o) OUTDIR="$OPTARG" ;;
@@ -41,9 +56,16 @@ while getopts "i:o:n:p:W:H:q:" opt; do
     W) DW="$OPTARG" ;;
     H) DH="$OPTARG" ;;
     q) DQ="$OPTARG" ;;
-    *) sed -n '2,25p' "$0" >&2; exit 2 ;;
+    c) CODEC="$OPTARG" ;;
+    *) sed -n '2,35p' "$0" >&2; exit 2 ;;
   esac
 done
+
+case "$CODEC" in
+  jpg)  EXT=jpg;  : "${DQ:=14}" ;;
+  webp) EXT=webp; : "${DQ:=74}" ;;
+  *) echo "unknown codec: $CODEC (expected jpg or webp)" >&2; exit 2 ;;
+esac
 
 [ -n "$IN" ] && [ -n "$OUTDIR" ] || { sed -n '2,25p' "$0" >&2; exit 2; }
 [ -f "$IN" ] || { echo "no such input: $IN" >&2; exit 1; }
@@ -101,8 +123,25 @@ case "$PROFILE" in
     GRADE="eq=contrast=1.08:brightness=0.012:saturation=1.06:gamma=1.02"
     GRADE="${GRADE},unsharp=5:5:0.45"
     ;;
+  flat)
+    # POC 5: no grade at all, and that is the whole profile.
+    #
+    # Every profile above assumes the input is footage: something a camera or a
+    # generator produced, which a colourist is expected to interpret. `product`
+    # already pulled back to "only what you would do to a hero shot".
+    #
+    # Proof 05's input is not footage. It is a finished advertisement, art
+    # directed on a specific off-white, set in a specific typeface, using a
+    # specific brand blue. Contrast would move its plate. Saturation would move
+    # its blue. Even unsharp puts halos on burned-in type, which is the one
+    # thing in the frame a reader is going to look at closely.
+    #
+    # There is nothing here for a grade to improve, and everything for it to
+    # falsify. lanczos and stop.
+    GRADE="null"
+    ;;
   *)
-    echo "unknown profile: $PROFILE (expected gray, color, cool or product)" >&2; exit 2 ;;
+    echo "unknown profile: $PROFILE (expected gray, color, cool, product or flat)" >&2; exit 2 ;;
 esac
 
 DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
@@ -116,37 +155,77 @@ emit_tier() {
   local name="$1" w="$2" h="$3" q="$4"
   rm -rf "${OUTDIR:?}/$name"
   mkdir -p "$OUTDIR/$name"
+  local enc=(-q:v "$q")
+  [ "$CODEC" = webp ] && enc=(-c:v libwebp -quality "$q")
   # The fps filter resamples to exactly TARGET frames across the clip's
   # duration, so frame count is independent of the source frame rate.
   ffmpeg -y -hide_banner -loglevel error -i "$IN" \
     -vf "${GRADE},scale=${w}:${h}:flags=lanczos,fps=${TARGET}/${DURATION}" \
-    -frames:v "$TARGET" -q:v "$q" \
-    "$OUTDIR/$name/%04d.jpg"
+    -frames:v "$TARGET" "${enc[@]}" \
+    "$OUTDIR/$name/%04d.$EXT"
   local count size
-  count=$(find "$OUTDIR/$name" -name '*.jpg' | wc -l | tr -d ' ')
+  count=$(find "$OUTDIR/$name" -name "*.$EXT" | wc -l | tr -d ' ')
   size=$(du -sh "$OUTDIR/$name" | cut -f1)
-  echo "  $name: $count frames, ${w}x${h} q${q}, $size"
+  echo "  $name: $count frames, ${w}x${h} $CODEC q${q}, $size"
 }
 
 MW=$((DW / 2))
 MH=$((DH / 2))
-MQ=$((DQ + 2))
+# One notch cheaper for the mobile tier, in whichever direction the codec's
+# quality scale happens to run.
+if [ "$CODEC" = webp ]; then MQ=$((DQ - 6)); else MQ=$((DQ + 2)); fi
 
 emit_tier desktop "$DW" "$DH" "$DQ"
 emit_tier mobile  "$MW" "$MH" "$MQ"
 
-COUNT=$(find "$OUTDIR/desktop" -name '*.jpg' | wc -l | tr -d ' ')
+COUNT=$(find "$OUTDIR/desktop" -name "*.$EXT" | wc -l | tr -d ' ')
+
+# Per-frame background colour, sampled twice: a 16px block inside the top-left
+# corner and another inside the bottom-left, each averaged to one pixel.
+#
+# Added for proof 05, which paints the page in the frame's own background so the
+# picture has no edge anywhere. That only works if the runtime knows what the
+# background IS, and it is not a constant. Twice over:
+#
+#   Across the clip. That source sits on #f6f6f4 for six of its seven segments
+#   and on pure #ffffff for the other one, switching in a single frame. A
+#   hand-declared colour is right most of the time and visibly wrong the rest.
+#
+#   Within a frame. Its closing passage is a near-black GRADIENT, and no single
+#   colour matches a gradient. Sampling both ends lets the page carry the same
+#   falloff the frame does instead of picking a value that is too light at one
+#   end and too dark at the other.
+#
+# Two ffmpeg passes for the whole sequence rather than two per frame. Both
+# corners are background in every frame of every clip in this repo, which is
+# true of most footage and guaranteed for none: a frame with content in its
+# corner reports that content as its background. Proofs that do not read these
+# fields are unaffected either way.
+sample_edge() {
+  ffmpeg -v error -i "$IN" \
+    -vf "${GRADE},scale=${DW}:${DH}:flags=lanczos,fps=${TARGET}/${DURATION},crop=16:16:4:$1,scale=1:1" \
+    -frames:v "$TARGET" -f rawvideo -pix_fmt rgb24 - 2>/dev/null \
+    | xxd -p -c 3 | sed 's/^/"#/; s/$/"/' | paste -sd, - || true
+}
+PLATES_TOP=$(sample_edge 4)
+PLATES_BOTTOM=$(sample_edge $((DH - 20)))
+[ -n "$PLATES_TOP" ] || PLATES_TOP='"#000000"'
+[ -n "$PLATES_BOTTOM" ] || PLATES_BOTTOM="$PLATES_TOP"
+
 cat > "$OUTDIR/manifest.json" <<JSON
 {
   "frameCount": $COUNT,
   "profile": "$PROFILE",
-  "pattern": "frames/{tier}/{index}.jpg",
+  "codec": "$EXT",
+  "pattern": "frames/{tier}/{index}.$EXT",
   "indexPad": 4,
   "indexBase": 1,
   "tiers": {
     "desktop": { "width": $DW, "height": $DH },
     "mobile":  { "width": $MW, "height": $MH }
-  }
+  },
+  "platesTop": [$PLATES_TOP],
+  "platesBottom": [$PLATES_BOTTOM]
 }
 JSON
 
