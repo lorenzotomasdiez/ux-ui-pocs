@@ -1,0 +1,572 @@
+/*
+ * site.css - Study 06.
+ *
+ * The visual language is Apple's product page, deliberately and openly: pure
+ * black, the system font at display weight with negative tracking, a lot of
+ * air, one accent, and no rule, border or box anywhere except around the film
+ * itself. That is an homage rather than a disguise. The greys are Apple's own
+ * values because they are the recognisable part of the look, and every one of
+ * them is checked below rather than trusted: a study about measuring contrast
+ * should not be guessing at its own.
+ *
+ * The one place it departs: Apple's pages centre almost everything, and the
+ * flight here does not, because the solver puts the type where the light is
+ * not and the light in this film is on the left.
+ */
+
+:root {
+  --black: #000;
+  /*
+   * Three greys, and every one of them is text, so every one of them has been
+   * measured against the black they sit on rather than picked for looking
+   * about right.
+   *
+   *   #f5f5f7   19.0:1     body and display
+   *   #a1a1a6    8.1:1     secondary
+   *   #86868b    5.8:1     tertiary
+   *
+   * The first draft had the tertiary at rgba(245,245,247,0.30), which composites
+   * to 2.4:1 and fails AA outright. It carried the rail note, the scroll cue and
+   * the colophon's last line - three pieces of real prose - and it survived a
+   * full screenshot pass because unreadable grey on black still LOOKS like
+   * restraint. On a page whose entire subject is measuring contrast rather than
+   * judging it, that was the one defect that could not ship.
+   *
+   * Hairlines are a separate token. A border has no contrast requirement, and
+   * conflating "faint text" with "faint line" is how the first draft got here.
+   */
+  --type: #f5f5f7;
+  --dim: #a1a1a6;
+  --faint: #86868b;
+  --hair: rgba(245, 245, 247, 0.12);
+  /* Overwritten at load with the value derived from the film's own light.
+     The declared value is that derivation's result, so the page is correct
+     before the manifest lands and correct after. */
+  --accent: #c99170;
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+          'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --measure: 34rem;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--type);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body.is-loading main { opacity: 0; }
+main { opacity: 1; transition: opacity 0.6s ease; }
+@media (prefers-reduced-motion: reduce) { main { transition: none; } }
+
+a { color: inherit; }
+a:focus-visible,
+input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+code { font-family: var(--mono); font-size: 0.9em; }
+
+/* --- nav ---------------------------------------------------------------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--hair);
+}
+.nav__inner {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.nav__mark { font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.01em; }
+.nav__links {
+  display: flex;
+  gap: clamp(0.9rem, 3vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--dim);
+}
+.nav__links a { text-decoration: none; }
+.nav__links a:hover { color: var(--type); }
+
+/* --- hero --------------------------------------------------------------- */
+
+.hero {
+  padding: clamp(5rem, 16vh, 10rem) var(--gutter) clamp(4rem, 10vh, 7rem);
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.hero__title {
+  margin: 0;
+  /* Apple's display setting: heavy, very tight, and allowed to be enormous. */
+  font-size: clamp(2.75rem, 8.5vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+}
+.hero__sub {
+  max-width: var(--measure);
+  margin: 1.75rem auto 0;
+  color: var(--dim);
+  font-size: clamp(1rem, 1.6vw, 1.3125rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.hero__cue {
+  margin: clamp(3rem, 9vh, 6rem) 0 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* --- lede and claim ------------------------------------------------------ */
+
+.lede, .claim {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 9vh, 7rem) var(--gutter);
+}
+.lede p {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+  color: var(--dim);
+}
+.lede__turn { color: var(--type) !important; }
+
+.claim { text-align: center; }
+.claim h2 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.75rem, 4.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+.claim p {
+  max-width: var(--measure);
+  margin: 0 auto;
+  color: var(--dim);
+  letter-spacing: -0.008em;
+}
+/* The second paragraph is the punch line and needs to read as one, not as the
+   fourth sentence of the first. Without this they set as a single block. */
+.claim__coda {
+  margin-top: 2rem !important;
+  color: var(--type) !important;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+/* --- the flight ---------------------------------------------------------- */
+
+.flight {
+  --lit: 0;
+  height: 720vh;
+  position: relative;
+  /* The bloom is inset -22% behind the stage and on a 390px viewport that put
+     57px of it past the right edge of the document. `clip` rather than `hidden`
+     because hidden creates a scroll container and would break the sticky pin
+     inside it; clip does not. */
+  overflow: clip;
+  /* The page's own light. Deliberately tiny: at full exposure this is #14100c,
+     which is four percent off black. It is meant to be felt at the edge of
+     vision and never noticed directly. */
+  background:
+    linear-gradient(
+      rgba(20, 16, 12, calc(var(--lit) * 1)),
+      rgba(20, 16, 12, calc(var(--lit) * 1))
+    ),
+    var(--black);
+}
+
+.flight__pin {
+  /* Hoisted so the rails can be exactly as tall as the film and their labels
+     can sit on its top edge. Two mono labels a third of the way down a black
+     field, at slightly different heights because their blocks have different
+     content, is what the first draft did, and it read as carelessness. */
+  --stage-h: min(84vh, calc((100vw - 4rem) * 1.05));
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding: 3.25rem var(--gutter) 2rem;
+}
+
+.stage {
+  position: relative;
+  height: var(--stage-h);
+  aspect-ratio: 720 / 1200;
+  margin: 0 auto;
+}
+
+.stage__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The film is given a hard edge on purpose. Proof 05 spent an entire shader
+     erasing the boundary between its picture and its page, because there the
+     film's background WAS the page's. Here it is not: this is a photograph of a
+     lit room, and a page pretending to be that room would have to flash when
+     the room does. So the stage is an object, and the page is a different room
+     that happens to contain it. */
+  border-radius: clamp(12px, 1.6vh, 22px);
+  background: var(--black);
+}
+
+.stage__bloom {
+  position: absolute;
+  inset: -22%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.1;
+  background: radial-gradient(50% 42% at 50% 46%, var(--accent), transparent 72%);
+  filter: blur(38px);
+  transition: opacity 0.25s linear;
+}
+@media (prefers-reduced-motion: reduce) { .stage__bloom { transition: none; } }
+
+/*
+ * The beats. Positioned entirely from JS, from the solver's answer, in
+ * percentages of the stage. Nothing in this rule places anything.
+ */
+.beat {
+  position: absolute;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  /*
+   * Padding, not margin, and this distinction is the whole safety argument.
+   *
+   * The element's border box IS the rectangle whose contrast the solver
+   * certified. Padding insets the glyphs strictly inside that rectangle, so the
+   * type is guaranteed to sit on measured pixels. A margin would move the box
+   * itself off the measured region and quietly invalidate the number the rail
+   * is displaying next to it.
+   *
+   * There is room for this because the slots are three cells tall and the beats
+   * are two or three lines, so the block is roughly twice the height of its own
+   * text. That slack was bought on purpose.
+   */
+  padding: 0.95rem 0;
+  font-size: clamp(0.9375rem, 1.75vh, 1.375rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  pointer-events: none;
+}
+.beat.is-live { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .beat { transition: none; transform: none; }
+}
+
+/* Slots on the bottom rows hang their text from the bottom edge, so a one-line
+   and a two-line beat share a baseline rather than a cap height. */
+.beat[data-slot^='foot'],
+.beat[data-slot^='base'] { align-items: flex-end; }
+
+/*
+ * Placement withdrawn: the type did not fit the only rectangle this film can
+ * certify, so it leaves the picture rather than sitting on pixels nobody
+ * measured. See the long note in flight.js.
+ *
+ * The stage gives up height to make room, the beats stack underneath it, and
+ * they are all withdrawn together - a page where five beats are inside the
+ * frame and one is under it looks like a bug, which is what it would be.
+ */
+.stage.is-spilled { height: min(58vh, calc((100vw - 4rem) * 1.05)); }
+.stage.is-spilled .beat {
+  position: absolute;
+  left: 50% !important;
+  top: 100% !important;
+  width: min(30rem, 86vw) !important;
+  height: auto !important;
+  transform: translateX(-50%);
+  margin-top: 1.75rem;
+  padding: 0;
+  align-items: flex-start;
+  text-align: center;
+  display: block;
+}
+.stage.is-spilled .beat.is-live { transform: translateX(-50%); }
+
+/* --- the rails ----------------------------------------------------------- */
+
+.rail {
+  align-self: center;
+  height: var(--stage-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.rail--right { text-align: right; }
+.rail__label {
+  margin: 0 0 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.meter {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.9;
+  color: var(--dim);
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.rail__note {
+  margin: 0 0 0 auto;
+  max-width: 15rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+@media (max-width: 60rem) {
+  .flight__pin { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  .stage { height: min(82vh, calc((100vw - 2.5rem) * 1.666)); }
+}
+
+/* --- the solve ----------------------------------------------------------- */
+
+.solve { padding: clamp(3rem, 10vh, 8rem) var(--gutter); text-align: center; }
+.solve__title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 4.5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.024em;
+}
+.solve__intro {
+  max-width: var(--measure);
+  margin: 0 auto clamp(2rem, 5vh, 3.5rem);
+  color: var(--dim);
+  letter-spacing: -0.008em;
+}
+.solve__figure { margin: 0; display: grid; justify-items: center; gap: 1.75rem; }
+.solve__stage {
+  position: relative;
+  width: min(21.5rem, 68vw);
+  aspect-ratio: 720 / 1200;
+}
+.solve__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: var(--black);
+}
+.solve__overlay { position: absolute; inset: 0; pointer-events: none; }
+
+.mark { position: absolute; border: 1px solid; border-radius: 3px; }
+/*
+ * The tags carry a solid black plate, and that is not a relapse into the
+ * legibility devices the rest of this page argues against.
+ *
+ * The beats above are prose, set on pixels chosen because they are dark. These
+ * are instrument labels, pinned to a rectangle the reader is dragging around a
+ * frame at will; they land wherever the slot lands, including on top of the
+ * bag's own printed type, which is precisely what the first draft did - a
+ * reading of "foot-right" laid over the word MOCKUP, illegible.
+ *
+ * The distinction that matters: a device is a failure when it exists because
+ * nobody measured, and a tool when the thing it labels is the measurement. A
+ * ruler is allowed to be opaque.
+ *
+ * Sitting the tag INSIDE its own rectangle is the other half of the fix. Hung
+ * outside, a tag on the top row floats off the top of the figure and a tag on
+ * the bottom row lands in the middle of the picture; inside, every tag is
+ * attached to the thing it names and none of them can escape the frame.
+ */
+.mark__tag {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: var(--black);
+  font-family: var(--mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.mark--best { border-color: var(--accent); }
+.mark--best .mark__tag { color: var(--accent); }
+/* The worst slot is red when it fails and merely dim when the frame happens to
+   be dark enough that even the worst option is fine. Colouring a passing value
+   red would be the page lying to make its own point. */
+.mark--worst[data-ok='no'] { border-color: #ff6a5a; }
+.mark--worst[data-ok='no'] .mark__tag { color: #ff6a5a; }
+.mark--worst[data-ok='yes'] { border-color: var(--faint); }
+.mark--worst[data-ok='yes'] .mark__tag { color: var(--faint); }
+/* Both marks land on the same slot only when there is one, which cannot
+   happen; but if the top and bottom of the ranking tie, the best draws over. */
+.mark--best { z-index: 1; }
+
+.solve__control { display: flex; align-items: center; gap: 0.9rem; }
+.solve__control-label {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.solve__slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: min(22rem, 60vw);
+  height: 2px;
+  background: rgba(245, 245, 247, 0.28);
+  border-radius: 2px;
+}
+.solve__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--type);
+  border: none;
+  cursor: grab;
+}
+.solve__slider::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--type);
+  border: none;
+  cursor: grab;
+}
+.solve__readout {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- spec ---------------------------------------------------------------- */
+
+.spec {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 10vh, 8rem) var(--gutter);
+  border-top: 1px solid var(--hair);
+}
+.spec__title {
+  margin: 0 0 clamp(2rem, 5vh, 3rem);
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+.spec__grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 2rem clamp(2rem, 5vw, 4rem);
+}
+.spec__grid div { border-top: 1px solid var(--hair); padding-top: 0.9rem; }
+.spec__grid dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+.spec__grid dd { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--dim); }
+
+/* --- colophon ------------------------------------------------------------ */
+
+.colophon {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 8vh, 6rem) var(--gutter) clamp(5rem, 12vh, 8rem);
+  color: var(--dim);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.colophon h2 {
+  margin: 0 0 1.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.colophon p { margin: 0 0 1.1rem; }
+.colophon__set { color: var(--faint); }
+
+.noscript {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 4rem var(--gutter);
+  color: var(--dim);
+}
+
+/*
+ * The flat fallback: no frames arrived. The flight collapses, the stage and the
+ * instrument disappear rather than sitting there as black rectangles, and the
+ * six beats stack up as the paragraphs they always were. The argument survives
+ * with no pictures at all, which is the test proof 04 failed.
+ */
+body.is-flat .flight { height: auto; background: var(--black); }
+body.is-flat .flight__pin { position: static; height: auto; display: block; padding-block: 4rem; }
+body.is-flat .rail,
+body.is-flat .stage__canvas,
+body.is-flat .stage__bloom,
+body.is-flat .solve__figure { display: none; }
+body.is-flat .stage { height: auto; aspect-ratio: auto; max-width: 46rem; }
+body.is-flat .beat {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  display: block;
+  opacity: 1;
+  transform: none;
+  margin: 0 0 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 400;
+  color: var(--dim);
+}

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raking Light — Study 06</title>
+<meta name="description" content="A scroll-scrubbed frame sequence whose type is placed by measuring the film's own light rather than by composing against a still.">
+<link rel="stylesheet" href="src/site.css">
+</head>
+<body class="is-loading">
+
+<nav class="nav" aria-label="Study">
+  <div class="nav__inner">
+    <span class="nav__mark">Study&nbsp;06</span>
+    <ul class="nav__links">
+      <li><a href="#flight">Flight</a></li>
+      <li><a href="#solve">The solve</a></li>
+      <li><a href="#spec">Spec</a></li>
+      <li><a href="../">All six</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ------------------------------------------------------------------ -->
+  <header class="hero">
+    <p class="eyebrow">Raking light</p>
+    <!-- The <br> sets the break. Non-breaking spaces used to as well, which was
+         belt and braces until a 320px viewport, where "One moving lamp." at
+         44px cannot fit on one line and a non-breaking space forbids it from
+         trying. Overflowing text does not enlarge its element's box, so it is
+         invisible to a per-element bounds check and shows up only as 43px of
+         document scroll width. -->
+    <h1 class="hero__title">Matte black.<br>One moving lamp.</h1>
+    <p class="hero__sub">
+      Five seconds of film in which almost nothing happens. A bag stands still.
+      A light crosses the room behind it. Every word on this page was placed by
+      measuring that light, and not one of them by looking at a frame.
+    </p>
+    <p class="hero__cue" aria-hidden="true">Scroll</p>
+  </header>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="lede">
+    <p>
+      Put type over a moving image and it will eventually be illegible, because
+      the image is not the same brightness twice. The five studies before this
+      one all answered that by changing something — a shadow under the words, a
+      panel behind them, a frosted plate, a dimmed surround, and finally a
+      refusal to overlap at all.
+    </p>
+    <p class="lede__turn">
+      Every one of those is a composition solving a measurement problem. A frame
+      has dark parts. If you knew where they were, you would just put the words
+      there.
+    </p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="flight" id="flight" data-flight>
+    <div class="flight__pin">
+
+      <div class="rail rail--left">
+        <p class="rail__label">Light probe</p>
+        <pre class="meter" data-meter aria-live="off">measuring</pre>
+      </div>
+
+      <div class="stage" data-stage>
+        <div class="stage__bloom" data-bloom aria-hidden="true"></div>
+        <canvas class="stage__canvas" data-canvas
+                role="img"
+                aria-label="A matte black coffee bag standing in a dark room while a warm light crosses behind it."></canvas>
+
+        <!--
+          Two lines each, and that is a constraint rather than a style. The
+          rectangle the solver certifies has to contain every glyph, and a
+          rectangle large enough for four lines is large enough to be condemned
+          by a highlight nothing sits on. The copy was cut to fit the block.
+        -->
+        <p class="beat" data-beat="0">
+          The room starts nearly dark. One lamp, behind you, to the right.
+        </p>
+        <p class="beat" data-beat="1">
+          It begins to travel. Nothing else in the room moves at all.
+        </p>
+        <p class="beat" data-beat="2">
+          It has reached the far wall now, and it is climbing as it goes.
+        </p>
+        <p class="beat" data-beat="3">
+          Which is why this sentence is about to move to the floor.
+        </p>
+        <p class="beat" data-beat="4">
+          Not a preference. The top of the frame stopped being dark.
+        </p>
+        <p class="beat" data-beat="5">
+          The wall falls away. The floor keeps the warmth.
+        </p>
+      </div>
+
+      <div class="rail rail--right">
+        <p class="rail__label">Placement</p>
+        <p class="rail__note">
+          Each block above sits in the slot with the lowest peak luminance across
+          every frame it is on screen for. The rail on the left is the live
+          measurement.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="claim">
+    <h2>A placement chosen on a still is not a placement.</h2>
+    <p>
+      Top centre measures 9.8:1 against white type over the first twenty frames
+      of this clip, which is comfortable. Over the last sixteen it measures
+      1.1:1, which is nothing at all. Even the slot that wins the opening —
+      top right, at 13.0:1 — has fallen to 2.5:1 by the end, which is exactly
+      why the words are on the floor by then.
+    </p>
+    <p class="claim__coda">
+      Five seconds. One lamp. No cut anywhere. No key frame contains any of it.
+    </p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="solve" id="solve">
+    <h2 class="solve__title">The instrument</h2>
+    <p class="solve__intro">
+      Twenty-four candidate slots, scored against any frame you like. The best is
+      marked in the light's own colour; the worst is marked in red. Drag, or use
+      the arrow keys.
+    </p>
+
+    <figure class="solve__figure">
+      <div class="solve__stage">
+        <canvas class="solve__canvas" data-solve-canvas
+                role="img"
+                aria-label="A frame of the film with the best and worst type placements marked."></canvas>
+        <div class="solve__overlay" data-solve-overlay aria-hidden="true"></div>
+      </div>
+      <figcaption>
+        <label class="solve__control">
+          <span class="solve__control-label">Frame</span>
+          <input type="range" class="solve__slider" data-solve-slider
+                 min="0" max="119" step="1" value="82"
+                 aria-label="Frame">
+        </label>
+        <p class="solve__readout" data-solve-readout aria-live="polite">measuring</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="spec" id="spec">
+    <h2 class="spec__title">What this actually is</h2>
+    <dl class="spec__grid">
+      <div><dt>Source</dt><dd>One generated clip. 5.04&nbsp;s, 121&nbsp;frames, 720×1280.</dd></div>
+      <div><dt>Sequence</dt><dd>120&nbsp;frames at 720×1200, one per source frame. Nothing interpolated.</dd></div>
+      <div><dt>Treatment</dt><dd>A black-point lift and a deband. No crop of the picture, no sharpen, no colour remap.</dd></div>
+      <div><dt>Codec</dt><dd>WebP&nbsp;q82. 35% fewer bytes than the JPEG that matched it.</dd></div>
+      <div><dt>Payload</dt><dd>3.4&nbsp;MB desktop, 1.3&nbsp;MB mobile. The lightest study in the set.</dd></div>
+      <div><dt>Light probe</dt><dd>9×15 cells per frame, each the <em>brightest</em> pixel in it, measured on the encoded frames. 32&nbsp;KB for the whole clip, which is less than one frame.</dd></div>
+      <div><dt>Renderer</dt><dd><code>drawImage</code>. No WebGL, and therefore no WebGL fallback.</dd></div>
+      <div><dt>Guarantee</dt><dd>Every beat clears 6.2:1 against white type on its worst frame, checked against decoded pixels rather than against the probe. AA needs 4.5:1.</dd></div>
+      <div><dt>When it can't</dt><dd>5×2 cells is the only block this film certifies. If the type outgrows it the page withdraws the placement and puts the words below the picture.</dd></div>
+      <div><dt>Tested</dt><dd>Chromium, WebKit and Firefox. The first five studies were Chromium only.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <footer class="colophon">
+    <h2>Colophon</h2>
+    <p>
+      The film is a stock packaging mockup generated with Kling AI. The bag's
+      printed text reads <em>coffee bag mockup</em>, because that is what it is.
+      There is no brand here, no product, no price and no claim: this page sells
+      nothing, and its specification above describes the page rather than
+      anything you could buy. The generator's watermark was cropped off the
+      bottom of every frame and nothing else about the picture was altered.
+    </p>
+    <p>
+      The frames are not in the repository. <code>tools/extract-frames.sh</code>
+      rebuilds them from any clip in one command.
+    </p>
+    <p class="colophon__set">
+      Sixth of six studies in scroll-scrubbed frame sequences.
+      <a href="../">The other five</a>.
+    </p>
+  </footer>
+
+</main>
+
+<noscript>
+  <p class="noscript">
+    This study is a scroll-driven frame sequence and needs JavaScript. The
+    argument it makes is written out in full in <code>docs/NOTES.md</code>.
+  </p>
+</noscript>
+
+<script type="module">
+  import { FrameSequence } from './src/frames.js';
+  import { mountFlight } from './src/flight.js';
+  import { mountSolve } from './src/solve.js';
+
+  /*
+   * Device tiering, carried unchanged from proofs 04 and 05. A phone on a train
+   * gets 1.3 MB instead of 3.4 and never learns the desktop tier existed.
+   */
+  const pickTier = () => {
+    const c = navigator.connection || {};
+    if (c.saveData) return 'mobile';
+    if (/^(slow-2g|2g|3g)$/.test(c.effectiveType || '')) return 'mobile';
+    if (Math.min(screen.width, screen.height) <= 500) return 'mobile';
+    if (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 900) return 'mobile';
+    return 'desktop';
+  };
+
+  (async () => {
+    try {
+      const manifest = await (await fetch('frames/manifest.json')).json();
+      const sequence = new FrameSequence({
+        count: manifest.frameCount,
+        pattern: manifest.pattern,
+        tier: pickTier(),
+        indexPad: manifest.indexPad,
+        indexBase: manifest.indexBase,
+      });
+
+      const flight = mountFlight({ manifest, sequence, root: document });
+      const solve = mountSolve({ probe: flight.probe, sequence, root: document });
+
+      await sequence.load({
+        readyAt: 24,
+        onProgress: (n) => { if (n % 10 === 0) { flight.redraw(); solve?.render(); } },
+      });
+
+      /*
+       * If not a single frame arrived there is no page here, only a black
+       * rectangle claiming to be one. Proof 04 shipped that state. Fail loudly
+       * into the flat fallback instead.
+       */
+      if (sequence.loaded === 0) throw new Error('no frames available');
+
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-ready');
+      flight.start();
+      solve?.render();
+
+      /* The measured result, for anyone who opens the console rather than
+         trusting the rail. */
+      console.info(
+        'Study 06 — solved placements:\n' +
+        flight.placements
+          .map((p) => `  beat ${p.index + 1}  frames ${p.from}-${p.to}  ` +
+            `${p.slot.name.padEnd(13)} worst ${p.ratio.toFixed(1)}:1 at frame ${p.worstFrame}`)
+          .join('\n') +
+        `\n  accent ${flight.accent.hex} derived from ${flight.accent.source}`,
+      );
+    } catch (err) {
+      console.error(err);
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-flat');
+    }
+  })();
+</script>
+
+</body>
+</html>
