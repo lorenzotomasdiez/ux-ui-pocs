@@ -22,6 +22,7 @@
 #   -x  source crop, ffmpeg w:h:x:y, applied before everything else (optional)
 #   -q  desktop quality. For jpg, 2-31 and lower is better. For webp, 0-100
 #       and HIGHER is better. Defaults: 14 for jpg, 74 for webp.
+#   -r  emit a fine ROW probe of this many rows (optional, off by default)
 #
 # The mobile tier is always half the desktop dimensions, one notch cheaper.
 #
@@ -48,8 +49,9 @@ DH=540
 CODEC=jpg
 DQ=""
 CROP=""
+ROWS=0
 
-while getopts "i:o:n:p:W:H:q:c:x:" opt; do
+while getopts "i:o:n:p:W:H:q:c:x:r:" opt; do
   case "$opt" in
     i) IN="$OPTARG" ;;
     o) OUTDIR="$OPTARG" ;;
@@ -60,6 +62,7 @@ while getopts "i:o:n:p:W:H:q:c:x:" opt; do
     q) DQ="$OPTARG" ;;
     c) CODEC="$OPTARG" ;;
     x) CROP="$OPTARG" ;;
+    r) ROWS="$OPTARG" ;;
     *) sed -n '2,35p' "$0" >&2; exit 2 ;;
   esac
 done
@@ -315,6 +318,49 @@ EXPOSURE=$(ffmpeg -v error -framerate 25 -i "$OUTDIR/desktop/%04d.$EXT" \
   | xxd -p -c 1 | sed 's/^/"/; s/$/"/' | paste -sd, - || true)
 [ -n "$EXPOSURE" ] || EXPOSURE='""'
 
+# Optional fine ROW probe: one byte per horizontal band of the frame, the MEAN
+# luminance of every pixel in it. Off unless -r is passed, and absent from the
+# manifest when off, so every proof written before it is byte-identical.
+#
+# Added for proof 07, which has to know where the layers of an exploding burger
+# ARE in order to hang a label off each one. The 9-wide grid above cannot answer
+# that: at 752x416 its cells are 46px tall, and the gap that opens between the
+# patty and the garnish is around 30px at its widest. Two layers and the void
+# between them land in one cell and reduce to "something is lit here".
+#
+# So the vertical axis gets its own measurement, at 104 bands instead of 9 - one
+# per four source rows - and the horizontal axis is discarded entirely.
+#
+# --- Why the mean here, and the maximum up there ---
+#
+# They are answering different questions and the reductions are not
+# interchangeable. The grid above is asked "can I put white type in this cell",
+# where one bright pixel under one glyph decides the answer, so it must report
+# the worst case and takes the maximum.
+#
+# This probe is asked "how much subject is on this band", and the maximum is
+# useless for that: this clip throws specular highlights off wet ketchup and off
+# the shoulder of a cola bottle, and any band containing one of them reports
+# 255. Ten consecutive bands at 255 describe a burger and a background equally
+# well. The mean does not care about one hot pixel and rises in proportion to
+# how much of the band is lit, which is the actual signal. Measured across the
+# exploded passage, band peaks run 61-69 against 5-8 in the gaps between layers:
+# an order of magnitude, out of a reduction that costs one byte.
+#
+# 104 bands is 104 bytes per frame. The whole probe for 180 frames is 19 KB,
+# which is smaller than one frame.
+if [ "$ROWS" -gt 0 ]; then
+  ROWPROBE=$(ffmpeg -v error -framerate 25 -i "$OUTDIR/desktop/%04d.$EXT" \
+    -vf "format=gray,scale=1:${ROWS}:flags=area" \
+    -frames:v "$TARGET" -f rawvideo -pix_fmt gray - 2>/dev/null \
+    | xxd -p -c "$ROWS" | sed 's/^/"/; s/$/"/' | paste -sd, - || true)
+  [ -n "$ROWPROBE" ] || ROWPROBE='""'
+  ROWJSON=$(printf ',\n  "rowProbeRows": %s,\n  "rowProbeKind": "mean",\n  "rowProbe": [%s]' \
+    "$ROWS" "$ROWPROBE")
+else
+  ROWJSON=""
+fi
+
 cat > "$OUTDIR/manifest.json" <<JSON
 {
   "frameCount": $COUNT,
@@ -333,7 +379,7 @@ cat > "$OUTDIR/manifest.json" <<JSON
   "probeRows": $PROWS,
   "probeKind": "max",
   "probe": [$PROBE],
-  "exposure": [$EXPOSURE]
+  "exposure": [$EXPOSURE]$ROWJSON
 }
 JSON
 

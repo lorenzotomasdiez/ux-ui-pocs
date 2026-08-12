@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Star Burgers — Study 07</title>
+<meta name="description" content="A commercial landing page whose hero, teardown and packshot are one continuous scroll-scrubbed frame sequence, with the ingredient labels placed by measuring the film.">
+<link rel="stylesheet" href="src/site.css">
+</head>
+<body class="is-loading">
+
+<nav class="nav" aria-label="Primary">
+  <div class="nav__inner">
+    <a class="brand" href="#top">
+      <span class="brand__star" aria-hidden="true">&#9733;</span>
+      <span class="brand__name">All Star Burgers</span>
+    </a>
+    <ul class="nav__links">
+      <li><a href="#lineup">The lineup</a></li>
+      <li><a href="#spec">Spec</a></li>
+      <li><a href="../">The studies</a></li>
+    </ul>
+    <a class="btn btn--solid nav__cta" href="#lineup">Order</a>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- ------------------------------------------------------------------ -->
+  <!--
+    One section, one canvas, 180 frames, three acts of copy fading across it.
+    The acts are siblings of the stage rather than children so that the stage
+    can be transformed without dragging the type along with it.
+  -->
+  <section class="reel" data-reel aria-label="The film">
+    <div class="reel__pin" data-pin>
+
+      <div class="reel__bloom" aria-hidden="true"></div>
+
+      <div class="stage" data-stage>
+        <canvas class="stage__canvas" data-canvas
+                role="img"
+                aria-label="A cheeseburger rises off a sheet of paper, separates into its layers in mid air, reassembles, and settles into a black takeaway box beside a carton of fries and a bottle of cola."></canvas>
+
+        <!--
+          Four labels, and four is not a design choice. It is how many layers
+          this film actually resolves: the crown, the patty and its cheese as
+          one lit mass, the garnish, and the heel. The cheese does not get its
+          own label because it never gets its own gap, and captioning a layer
+          the picture does not separate is the thing this page is built not to
+          do. Their vertical position is set from the probe on every frame.
+        -->
+        <p class="layer" data-layer="0"><b>01</b> Sesame crown</p>
+        <p class="layer" data-layer="1"><b>02</b> Double smash, aged cheddar</p>
+        <p class="layer" data-layer="2"><b>03</b> Red onion, dill pickle</p>
+        <p class="layer" data-layer="3"><b>04</b> Toasted heel, house ketchup</p>
+      </div>
+
+      <!-- act 1 --------------------------------------------------------- -->
+      <div class="act act--hero" data-act="hero">
+        <div class="act__col">
+          <p class="eyebrow">Season opener</p>
+          <h1 class="hero__title">Built like<br>an all&#8209;star.</h1>
+          <p class="act__lede">
+            Two smashed patties, aged cheddar, and a bun toasted in the fat.
+            Assembled to order, in the time it takes to hear the buzzer.
+          </p>
+          <p class="act__actions">
+            <a class="btn btn--solid" href="#lineup">Order now</a>
+            <a class="btn btn--ghost" href="#lineup">See the lineup</a>
+          </p>
+        </div>
+        <p class="hero__cue" aria-hidden="true">Scroll</p>
+      </div>
+
+      <!-- act 2 --------------------------------------------------------- -->
+      <div class="act act--stack" data-act="stack">
+        <div class="act__col">
+          <h2 class="act__title">The stack</h2>
+          <p class="act__lede">
+            Four layers, and the page did not decide where they are. It read
+            them off the film, frame by frame, and put the labels there.
+          </p>
+        </div>
+        <pre class="meter" data-meter aria-live="off">measuring</pre>
+        <!-- Empty above 900px. The four labels above are moved in here when the
+             picture is too narrow to hold them. -->
+        <div class="act__layers" data-layer-list></div>
+      </div>
+
+      <!-- act 3 --------------------------------------------------------- -->
+      <div class="act act--combo" data-act="combo">
+        <div class="act__col">
+          <p class="eyebrow">Boxed hot</p>
+          <h2 class="act__title">Game day<br>combo</h2>
+          <p class="act__lede">
+            Any burger on the board, skin&#8209;on fries salted at the pass, and
+            something cold. One box, one hand.
+          </p>
+          <p class="act__price"><span>&#36;14</span> all in</p>
+          <p class="act__actions">
+            <a class="btn btn--solid" href="#lineup">Build the combo</a>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="lineup" id="lineup">
+    <header class="lineup__head">
+      <h2 class="section__title">The lineup</h2>
+      <p class="section__lede">
+        Three on the board. All of them come with the fries.
+      </p>
+    </header>
+
+    <!--
+      The card images are three frames of the same sequence the reel scrubs,
+      served straight out of frames/desktop rather than as separate assets.
+      They are already downloaded, already the right grade, and already the
+      right black. The crop is 4:3, which is the widest a card can be before it
+      starts cutting into the box in the third frame.
+    -->
+    <ul class="cards">
+      <li class="card">
+        <img class="card__shot" src="frames/desktop/0006.webp" width="752" height="416"
+             loading="lazy" decoding="async"
+             alt="The burger whole, sitting on a sheet of white paper.">
+        <div class="card__body">
+          <h3 class="card__name">Free Throw</h3>
+          <p class="card__desc">
+            Single smash, cheddar, house sauce, no garnish. Nothing fancy.
+            Never misses.
+          </p>
+          <p class="card__price">&#36;11</p>
+        </div>
+      </li>
+      <li class="card">
+        <img class="card__shot" src="frames/desktop/0080.webp" width="752" height="416"
+             loading="lazy" decoding="async"
+             alt="The same burger in mid air with its layers separated.">
+        <div class="card__body">
+          <h3 class="card__name">Layup</h3>
+          <p class="card__desc">
+            Double smash, aged cheddar, red onion and dill. The one everybody
+            in the queue is already ordering.
+          </p>
+          <p class="card__price">&#36;13</p>
+        </div>
+      </li>
+      <li class="card">
+        <img class="card__shot" src="frames/desktop/0176.webp" width="752" height="416"
+             loading="lazy" decoding="async"
+             alt="The burger boxed with fries and a bottle of cola.">
+        <div class="card__body">
+          <h3 class="card__name">Hook Shot</h3>
+          <p class="card__desc">
+            Triple stack, smoked cheddar, chilli ketchup. High degree of
+            difficulty. Ask for extra napkins.
+          </p>
+          <p class="card__price">&#36;15</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="claim">
+    <h2>The labels are measured, and that is the whole study.</h2>
+    <p>
+      Pinning four ingredient captions at four fixed percentages takes ten
+      minutes and is right on exactly one frame. Across the fifty&#8209;two
+      frames this page labels, the toasted heel travels 9.7% of frame height and
+      the garnish above it 5.6% — 77 and 45 pixels on a 900&#8209;pixel window.
+      A caption nailed to the middle of that range is 38 pixels adrift at each
+      end of the scrub, on a line of type twelve pixels tall.
+    </p>
+    <p class="claim__coda">
+      So the film gets measured instead. Four layers, fifty&#8209;two frames, one
+      byte per band.
+    </p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="spec" id="spec">
+    <h2 class="section__title">What this actually is</h2>
+    <dl class="spec__grid">
+      <div><dt>Source</dt><dd>One generated clip. 15.04&nbsp;s, 361&nbsp;frames, 752×416.</dd></div>
+      <div><dt>Sequence</dt><dd>180&nbsp;frames at 752×416, resampled to 12&nbsp;fps. Nothing interpolated, nothing cropped.</dd></div>
+      <div><dt>Treatment</dt><dd>The <code>product</code> grade from study 04: a small contrast, saturation and sharpen pass, no colour remap.</dd></div>
+      <div><dt>Codec</dt><dd>WebP&nbsp;q72. On this footage it beats JPEG by a wider margin than the extractor's own note predicts — see the README.</dd></div>
+      <div><dt>Payload</dt><dd>4.9&nbsp;MB desktop, 1.6&nbsp;MB mobile, loaded coarse&#8209;to&#8209;fine so the page is interactive after about 30 frames.</dd></div>
+      <div><dt>Layer probe</dt><dd>104 bands per frame, each the <em>mean</em> luminance of one band, measured on the encoded frames. 19&nbsp;KB for the whole clip.</dd></div>
+      <div><dt>Labelled passage</dt><dd>Frames 55–106, found rather than chosen: the longest unbroken run in which the detector reads exactly four layers.</dd></div>
+      <div><dt>Accent</dt><dd>The median hue of every saturated pixel in the closing packshot. Not declared anywhere in the CSS except as the value that derivation returns.</dd></div>
+      <div><dt>Renderer</dt><dd><code>drawImage</code>, and the stage's own movement is a CSS transform rather than a redraw.</dd></div>
+      <div><dt>Structure</dt><dd>One pinned section for all three acts, so the film never seeks and the burger never jumps.</dd></div>
+      <div><dt>When it can't</dt><dd>No four&#8209;layer read, no labels. Below 900&nbsp;px the labels leave the picture and become a list under it.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <footer class="colophon">
+    <h2>Colophon</h2>
+    <p>
+      <strong>All Star Burgers does not exist.</strong> The brand, the three
+      burgers, the prices and the copy are invented for this study, and there is
+      nothing here to buy. The film is a single fifteen&#8209;second clip
+      generated with Grok; there is one burger in it, and the three cards in the
+      lineup are three frames of that one burger rather than three products.
+    </p>
+    <p>
+      Seventh of seven studies in scroll&#8209;scrubbed frame sequences, and the
+      first that is a commercial page rather than an argument about type.
+      <code>tools/extract-frames.sh</code> rebuilds the sequence from any clip in
+      one command.
+      <a href="../">The other six</a>.
+    </p>
+  </footer>
+
+</main>
+
+<noscript>
+  <p class="noscript">
+    This study is a scroll-driven frame sequence and needs JavaScript. What it
+    does and why is written out in full in <code>docs/NOTES.md</code>.
+  </p>
+</noscript>
+
+<script type="module">
+  import { FrameSequence } from './src/frames.js';
+  import { mountReel } from './src/reel.js';
+
+  /* Device tiering, carried unchanged from studies 04 through 06. */
+  const pickTier = () => {
+    const c = navigator.connection || {};
+    if (c.saveData) return 'mobile';
+    if (/^(slow-2g|2g|3g)$/.test(c.effectiveType || '')) return 'mobile';
+    if (Math.min(screen.width, screen.height) <= 500) return 'mobile';
+    if (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 900) return 'mobile';
+    return 'desktop';
+  };
+
+  (async () => {
+    try {
+      const manifest = await (await fetch('frames/manifest.json')).json();
+      const sequence = new FrameSequence({
+        count: manifest.frameCount,
+        pattern: manifest.pattern,
+        tier: pickTier(),
+        indexPad: manifest.indexPad,
+        indexBase: manifest.indexBase,
+      });
+
+      const reel = mountReel({ manifest, sequence, root: document });
+
+      await sequence.load({
+        readyAt: 30,
+        onProgress: (n) => { if (n % 10 === 0) reel.redraw(); },
+      });
+
+      /* Study 04 shipped a state where every frame failed to load and the page
+         was a black rectangle claiming to be a film. Fail into the flat
+         fallback loudly instead. */
+      if (sequence.loaded === 0) throw new Error('no frames available');
+
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-ready');
+      reel.start();
+      const accent = reel.paint();
+
+      console.info(
+        'Study 07 — measured, not declared:\n'
+        + (reel.solved
+          ? `  four-layer passage  frames ${reel.solved.from}-${reel.solved.to} `
+            + `(${reel.solved.to - reel.solved.from + 1} of ${manifest.frameCount})\n`
+            + reel.solved.track[Math.floor(reel.solved.track.length / 2)]
+              .map((b, i) => `  layer ${i + 1}  centroid ${(b.centre * 100).toFixed(1)}%  `
+                + `span ${(b.top * 100).toFixed(1)}-${(b.bottom * 100).toFixed(1)}%`)
+              .join('\n')
+          : '  no four-layer passage in this footage; labels withdrawn')
+        + (accent
+          ? `\n  accent ${accent.hex} from hue ${accent.hue.toFixed(1)} of `
+            + `${accent.samples} saturated pixels`
+          : '\n  accent not derivable; declared value kept'),
+      );
+    } catch (err) {
+      console.error(err);
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-flat');
+    }
+  })();
+</script>
+
+</body>
+</html>
