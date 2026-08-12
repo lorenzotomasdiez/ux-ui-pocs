@@ -23,6 +23,9 @@
 #   -q  desktop quality. For jpg, 2-31 and lower is better. For webp, 0-100
 #       and HIGHER is better. Defaults: 14 for jpg, 74 for webp.
 #   -r  emit a fine ROW probe of this many rows (optional, off by default)
+#   -R  restrict that row probe to a centred core of this fraction of the frame
+#       width (optional, default 1 = the whole row)
+#   -T  trim the source, as start:duration in seconds (optional)
 #
 # The mobile tier is always half the desktop dimensions, one notch cheaper.
 #
@@ -50,8 +53,10 @@ CODEC=jpg
 DQ=""
 CROP=""
 ROWS=0
+ROWCORE=1
+TRIM=""
 
-while getopts "i:o:n:p:W:H:q:c:x:r:" opt; do
+while getopts "i:o:n:p:W:H:q:c:x:r:R:T:" opt; do
   case "$opt" in
     i) IN="$OPTARG" ;;
     o) OUTDIR="$OPTARG" ;;
@@ -63,6 +68,8 @@ while getopts "i:o:n:p:W:H:q:c:x:r:" opt; do
     c) CODEC="$OPTARG" ;;
     x) CROP="$OPTARG" ;;
     r) ROWS="$OPTARG" ;;
+    R) ROWCORE="$OPTARG" ;;
+    T) TRIM="$OPTARG" ;;
     *) sed -n '2,35p' "$0" >&2; exit 2 ;;
   esac
 done
@@ -186,7 +193,31 @@ DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
 SRC_FRAMES=$(ffprobe -v error -select_streams v:0 -count_packets \
   -show_entries stream=nb_read_packets -of csv=p=0 "$IN")
 
-echo "source: $IN ($SRC_FRAMES frames, ${DURATION}s)"
+# An optional trim, as input options rather than a filter, so the decoder skips
+# the discarded frames instead of decoding and dropping them.
+#
+# Added for proof 08, whose source is topped and tailed with generator
+# artefacts: the first twelve frames open from an animated letterbox and the
+# last sixteen carry nine rows of black along the bottom edge. Those are not
+# footage. They are the tool that made it clearing its throat.
+#
+# A crop cannot fix it, because the bars are not the same size on every frame -
+# the opening ones animate from 87 rows to zero - so cropping to the worst case
+# would throw away 12% of every good frame in the clip to accommodate twelve bad
+# ones. Trimming discards exactly the bad frames and nothing else.
+#
+# DURATION is overwritten because everything downstream resamples against it,
+# and a clip that is 8.83 seconds long resampled as if it were 10 would emit its
+# last eighteen frames as duplicates of a frame that no longer exists.
+TRIM_ARGS=()
+if [ -n "$TRIM" ]; then
+  TRIM_START="${TRIM%%:*}"
+  TRIM_LEN="${TRIM##*:}"
+  TRIM_ARGS=(-ss "$TRIM_START" -t "$TRIM_LEN")
+  DURATION="$TRIM_LEN"
+fi
+
+echo "source: $IN ($SRC_FRAMES frames, ${DURATION}s${TRIM:+, trimmed to $TRIM})"
 echo "target: $TARGET frames, profile=$PROFILE -> $OUTDIR"
 
 emit_tier() {
@@ -197,7 +228,8 @@ emit_tier() {
   [ "$CODEC" = webp ] && enc=(-c:v libwebp -quality "$q")
   # The fps filter resamples to exactly TARGET frames across the clip's
   # duration, so frame count is independent of the source frame rate.
-  ffmpeg -y -hide_banner -loglevel error -i "$IN" \
+  ffmpeg -y -hide_banner -loglevel error \
+    ${TRIM_ARGS[@]+"${TRIM_ARGS[@]}"} -i "$IN" \
     -vf "${GRADE},scale=${w}:${h}:flags=lanczos,fps=${TARGET}/${DURATION}" \
     -frames:v "$TARGET" "${enc[@]}" \
     "$OUTDIR/$name/%04d.$EXT"
@@ -240,7 +272,7 @@ COUNT=$(find "$OUTDIR/desktop" -name "*.$EXT" | wc -l | tr -d ' ')
 # corner reports that content as its background. Proofs that do not read these
 # fields are unaffected either way.
 sample_edge() {
-  ffmpeg -v error -i "$IN" \
+  ffmpeg -v error ${TRIM_ARGS[@]+"${TRIM_ARGS[@]}"} -i "$IN" \
     -vf "${GRADE},scale=${DW}:${DH}:flags=lanczos,fps=${TARGET}/${DURATION},crop=16:16:4:$1,scale=1:1" \
     -frames:v "$TARGET" -f rawvideo -pix_fmt rgb24 - 2>/dev/null \
     | xxd -p -c 3 | sed 's/^/"#/; s/$/"/' | paste -sd, - || true
@@ -349,14 +381,41 @@ EXPOSURE=$(ffmpeg -v error -framerate 25 -i "$OUTDIR/desktop/%04d.$EXT" \
 #
 # 104 bands is 104 bytes per frame. The whole probe for 180 frames is 19 KB,
 # which is smaller than one frame.
+#
+# --- Why the band can be narrower than the frame ---
+#
+# `-R` restricts the probe to a centred core of the frame width, and it defaults
+# to the whole row, which is the only value proof 07 ever needed. Its clip is a
+# burger lit against a matte black studio wall, so a band's mean IS the subject:
+# there is nothing else in the row to average with.
+#
+# Proof 08's clip is the same burger in a restaurant. The background is a lit
+# bar with bokeh highlights in it, and the burger sits on a sheet of crumpled
+# white paper that is the brightest thing in the frame by some distance. A
+# full-width mean there measures the room. Thresholded at every value from 0.20
+# to 0.70 it never once separates the four layers: it finds the crown, the
+# cheese and the paper, and misses the patty entirely, because the patty is
+# brown and the room behind it is brighter than it is.
+#
+# Restricted to the middle half of the frame the same reduction separates all
+# four across 47 consecutive frames. Nothing about the measurement changed
+# except that it stopped averaging the subject with the furniture.
+#
+# The core is not a guess. On proof 08's clip the subject spans 29.8% to 68.1%
+# of frame width through the passage being measured, so a centred 50% window
+# clears it by five points on each side, and the read is identical at 44%.
 if [ "$ROWS" -gt 0 ]; then
+  ROWCROP=""
+  if [ "$ROWCORE" != 1 ]; then
+    ROWCROP="crop=iw*${ROWCORE}:ih:iw*(1-${ROWCORE})/2:0,"
+  fi
   ROWPROBE=$(ffmpeg -v error -framerate 25 -i "$OUTDIR/desktop/%04d.$EXT" \
-    -vf "format=gray,scale=1:${ROWS}:flags=area" \
+    -vf "${ROWCROP}format=gray,scale=1:${ROWS}:flags=area" \
     -frames:v "$TARGET" -f rawvideo -pix_fmt gray - 2>/dev/null \
     | xxd -p -c "$ROWS" | sed 's/^/"/; s/$/"/' | paste -sd, - || true)
   [ -n "$ROWPROBE" ] || ROWPROBE='""'
-  ROWJSON=$(printf ',\n  "rowProbeRows": %s,\n  "rowProbeKind": "mean",\n  "rowProbe": [%s]' \
-    "$ROWS" "$ROWPROBE")
+  ROWJSON=$(printf ',\n  "rowProbeRows": %s,\n  "rowProbeKind": "mean",\n  "rowProbeCore": %s,\n  "rowProbe": [%s]' \
+    "$ROWS" "$ROWCORE" "$ROWPROBE")
 else
   ROWJSON=""
 fi

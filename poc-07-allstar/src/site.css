@@ -299,6 +299,18 @@ code { font-family: var(--mono); font-size: 0.9em; }
  * except through their own interactive children, so a faded-out call to action
  * cannot be clicked by accident.
  */
+/*
+ * Full bleed, and NOT capped to the page's 84rem measure like every other
+ * section here.
+ *
+ * The caps on .act__col below are in vw, because what they are keeping the copy
+ * clear of is the film, and the film is as wide as the window. Put the acts in
+ * a centred 84rem box and the two stop agreeing the moment the window is wider
+ * than 84rem: at 1440px the box only pushes the copy 48px right and the overlap
+ * is a hairline, but at 2000px the column starts at 400px, the subject starts
+ * at 618px, and a 23vw column runs 240px into the burger. The bug is invisible
+ * at the width a page gets designed at and obvious on a large display.
+ */
 .act {
   position: absolute;
   inset: 0;
@@ -306,8 +318,6 @@ code { font-family: var(--mono); font-size: 0.9em; }
   display: grid;
   align-content: center;
   padding: calc(var(--nav-h) + 2rem) var(--gutter) 3rem;
-  max-width: 84rem;
-  margin: 0 auto;
   pointer-events: none;
   opacity: 0;
 }
@@ -661,9 +671,13 @@ body.is-flat .act {
   opacity: 1;
   padding: 3rem var(--gutter) 0;
   max-width: 84rem;
+  margin: 0 auto;
 }
 body.is-flat .act--hero { align-content: start; }
 body.is-flat .hero__cue,
 body.is-flat .meter,
 body.is-flat .layer { display: none; }
 body.is-flat .reel__bloom { display: none; }
+/* No picture, nothing to darken. */
+body.is-flat .act::before,
+body.is-flat .stage::after { display: none; }

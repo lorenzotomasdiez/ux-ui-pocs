@@ -185,6 +185,16 @@ The narrow layout below 900px works and is not the subject of this study. The la
 
 Not checked: a real trackpad, which is the gap study 04's worst defect came through.
 
+## 13a. The 84rem bug, found by study 08
+
+Added after the fact. Study 08 is this page ported to different footage, and porting it found a defect here that this study's own verification had missed.
+
+The copy columns are capped in `vw`, because what they are keeping clear of is the film and the film is as wide as the window. The acts were also laid out in a centred `84rem` box, inherited from the page's text grid.
+
+Below 84rem those agree. Above it they diverge, and the divergence is linear in how much wider the window is than 1344px. At 1440, the only width this page had ever been screenshotted at, the box pushes the copy 48px right and the overlap with the burger is a hairline. At 2000px the stack column starts at 400px, the subject starts at 618px, and a 23vw column runs 240px into the food.
+
+The acts are now full bleed and this page was re-verified after the change. The failure is worth naming as a category: a layout whose correctness depends on two length units agreeing will be correct at exactly the width it was designed at, and the design width is the one width nobody re-checks.
+
 ## 14. Not done
 
 - Not tested in WebKit or Firefox. Study 06 was; this one has only been through Chromium.
